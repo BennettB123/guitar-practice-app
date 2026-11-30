@@ -1,12 +1,6 @@
-import {
-  ACCIDENTAL_SPELLINGS,
-  GUITAR_STRINGS,
-  NATURAL_NOTES,
-  noteNameToPitchClass,
-  type PitchClass,
-} from '../../music/notes';
+import { ACCIDENTAL_SPELLINGS, NATURAL_NOTES, noteNameToPitchClass, type PitchClass } from '../../music/notes';
 
-import type { NoteSettings } from '../shared/settingsStore';
+import { activeStrings, type NoteSettings } from '../shared/settingsStore';
 
 export type NoteFinderSettings = NoteSettings;
 
@@ -33,8 +27,9 @@ function randomNoteName(naturalsOnly: boolean, rng: Rng): string {
 
 /** Generates a random string/note prompt, never repeating the previous prompt's pitch on the same string. */
 export function generatePrompt(settings: NoteFinderSettings, rng: Rng = Math.random, previous?: Prompt): Prompt {
+  const strings = activeStrings(settings);
   for (;;) {
-    const stringIndex = Math.floor(rng() * GUITAR_STRINGS.length);
+    const stringIndex = strings[Math.floor(rng() * strings.length)];
     const noteName = randomNoteName(settings.naturalsOnly, rng);
     const pitchClass = noteNameToPitchClass(noteName);
     if (previous && previous.stringIndex === stringIndex && previous.pitchClass === pitchClass) continue;

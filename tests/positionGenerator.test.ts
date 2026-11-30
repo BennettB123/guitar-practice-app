@@ -50,4 +50,24 @@ describe('generatePosition', () => {
       prev = next;
     }
   });
+
+  it('only uses enabled strings', () => {
+    const rng = seededRng(11);
+    const strings = new Set<number>();
+    for (let i = 0; i < 500; i++) {
+      strings.add(generatePosition({ naturalsOnly: false, enabledStrings: [1, 4] }, rng).stringIndex);
+    }
+    expect([...strings].sort()).toEqual([1, 4]);
+  });
+
+  it('works with a single enabled string without repeating a position', () => {
+    const rng = seededRng(5);
+    let prev = generatePosition({ naturalsOnly: true, enabledStrings: [2] }, rng);
+    for (let i = 0; i < 300; i++) {
+      const next = generatePosition({ naturalsOnly: true, enabledStrings: [2] }, rng, prev);
+      expect(next.stringIndex).toBe(2);
+      expect(next.fret).not.toBe(prev.fret);
+      prev = next;
+    }
+  });
 });

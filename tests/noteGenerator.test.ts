@@ -42,4 +42,20 @@ describe('generatePrompt', () => {
       prev = next;
     }
   });
+
+  it('only uses enabled strings', () => {
+    const rng = seededRng(9);
+    const strings = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      strings.add(generatePrompt({ naturalsOnly: true, enabledStrings: [0, 5] }, rng).stringIndex);
+    }
+    expect([...strings].sort()).toEqual([0, 5]);
+  });
+
+  it('falls back to all strings if none are enabled', () => {
+    const rng = seededRng(2);
+    const strings = new Set<number>();
+    for (let i = 0; i < 300; i++) strings.add(generatePrompt({ naturalsOnly: true, enabledStrings: [] }, rng).stringIndex);
+    expect(strings.size).toBe(6);
+  });
 });

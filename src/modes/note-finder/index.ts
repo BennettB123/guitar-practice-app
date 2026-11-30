@@ -27,6 +27,7 @@ export const noteFinderMode: PracticeMode = {
         "You'll be asked to play a note on a specific string. Play it on your guitar and the app will listen through your microphone.",
       storageKey: NOTE_FINDER_SETTINGS_KEY,
       playPath: '/note-finder/play',
+      stringSelection: true,
     }),
     '/note-finder/play': renderGame,
   },

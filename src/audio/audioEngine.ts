@@ -1,7 +1,7 @@
 export class MicrophoneError extends Error {}
 
 /** Software gain applied to the mic signal before analysis. */
-export const INPUT_GAIN = 10;
+export const INPUT_GAIN = 20;
 
 /** Owns the shared AudioContext and the microphone analyser used for pitch detection. */
 export class AudioEngine {

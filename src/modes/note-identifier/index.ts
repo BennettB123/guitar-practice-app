@@ -28,6 +28,7 @@ export const noteIdentifierMode: PracticeMode = {
       intro: 'A blue dot will appear on the fretboard. Tap the name of the note it marks.',
       storageKey: NOTE_IDENTIFIER_SETTINGS_KEY,
       playPath: '/note-identifier/play',
+      stringSelection: true,
     }),
     '/note-identifier/play': renderIdentifierGame,
   },
