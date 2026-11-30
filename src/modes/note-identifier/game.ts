@@ -1,8 +1,9 @@
 import { playBuzz, playChime } from '../../audio/sounds';
-import { displayNoteName, GUITAR_STRINGS, noteNameToPitchClass, notesMatch } from '../../music/notes';
+import { GUITAR_STRINGS, noteNameToPitchClass, notesMatch } from '../../music/notes';
 import type { Cleanup } from '../../router';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
+import { answerButtonsMarkup } from '../shared/answerButtons';
 import { loadSettings } from '../shared/settingsStore';
 import { FRET_COUNT, generatePosition, type FretPosition } from './positionGenerator';
 
@@ -10,14 +11,6 @@ export const NOTE_IDENTIFIER_SETTINGS_KEY = 'guitar-practice.note-identifier.set
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
-const NATURAL_ANSWERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
-const ACCIDENTAL_ANSWERS: [string, string][] = [
-  ['A#', 'Bb'],
-  ['C#', 'Db'],
-  ['D#', 'Eb'],
-  ['F#', 'Gb'],
-  ['G#', 'Ab'],
-];
 const INLAY_FRETS = [3, 5, 7, 9];
 
 function fretboardMarkup(): string {
@@ -52,7 +45,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
     <main class="screen game identifier">
       <header class="topbar">
         <a class="icon-btn" href="#/note-identifier" aria-label="Back to settings">${BACK_ICON}</a>
-        <h1>Note Identifier</h1>
+        <h1>Identify Note on Fretboard</h1>
         <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
       </header>
 
@@ -62,23 +55,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
         <p class="position-hint" id="position-hint"></p>
       </section>
 
-      <section class="answers" aria-label="Answers">
-        <div class="answer-row naturals">
-          ${NATURAL_ANSWERS.map((n) => `<button class="answer" data-note="${n}">${n}</button>`).join('')}
-        </div>
-        ${
-          settings.naturalsOnly
-            ? ''
-            : `<div class="answer-row accidentals">
-                ${ACCIDENTAL_ANSWERS.map(
-                  ([sharp, flat]) =>
-                    `<button class="answer accidental" data-note="${sharp}" aria-label="${displayNoteName(sharp)} or ${displayNoteName(flat)}">
-                       <span>${displayNoteName(sharp)}</span><span>${displayNoteName(flat)}</span>
-                     </button>`,
-                ).join('')}
-              </div>`
-        }
-      </section>
+      ${answerButtonsMarkup(settings.naturalsOnly)}
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;

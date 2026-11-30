@@ -25,7 +25,7 @@ export function renderGame(root: HTMLElement): Cleanup {
     <main class="screen game">
       <header class="topbar">
         <a class="icon-btn" href="#/note-finder" aria-label="Back to settings">${BACK_ICON}</a>
-        <h1>Play the Note</h1>
+        <h1>Play Note by String</h1>
         <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
       </header>
 
@@ -57,7 +57,7 @@ export function renderGame(root: HTMLElement): Cleanup {
 
       <div class="overlay start-overlay" id="start-overlay">
         <div class="card">
-          <p>Play the Note listens to your guitar through the microphone.</p>
+          <p>Play Note by String listens to your guitar through the microphone.</p>
           <button class="btn-primary" id="start-mic">🎤 Start listening</button>
           <p class="error" id="mic-error" role="alert"></p>
         </div>

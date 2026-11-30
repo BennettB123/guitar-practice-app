@@ -1,9 +1,21 @@
 import type { Routes } from '../router';
+import { clefIdentifierMode } from './clef-identifier';
+import { clefPlayerMode } from './clef-player';
 import { noteFinderMode } from './note-finder';
 import { noteIdentifierMode } from './note-identifier';
 
+export type ModeSection = 'with-guitar' | 'without-guitar';
+
+/** Home-screen sections, in display order (top to bottom). */
+export const SECTIONS: readonly { id: ModeSection; title: string }[] = [
+  { id: 'with-guitar', title: 'With Guitar' },
+  { id: 'without-guitar', title: 'Without Guitar' },
+];
+
 export interface PracticeMode {
   id: string;
+  /** Which home-screen section the tile appears in. */
+  section: ModeSection;
   title: string;
   tagline: string;
   /** Inline SVG markup shown on the home tile. */
@@ -14,4 +26,4 @@ export interface PracticeMode {
 }
 
 /** Every practice mode/game shown on the home grid. Add new modes here. */
-export const MODES: readonly PracticeMode[] = [noteFinderMode, noteIdentifierMode];
+export const MODES: readonly PracticeMode[] = [noteFinderMode, clefPlayerMode, noteIdentifierMode, clefIdentifierMode];

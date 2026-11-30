@@ -1,5 +1,5 @@
 import type { View } from './router';
-import { MODES } from './modes/registry';
+import { MODES, SECTIONS } from './modes/registry';
 
 export const renderHome: View = (root) => {
   root.innerHTML = `
@@ -9,15 +9,25 @@ export const renderHome: View = (root) => {
         <h1>Guitar Practice</h1>
         <p>Pick a mode and start playing</p>
       </header>
-      <section class="mode-grid" aria-label="Practice modes">
-        ${MODES.map(
-          (m) => `
+      ${SECTIONS.map((s) => {
+        const modes = MODES.filter((m) => m.section === s.id);
+        if (modes.length === 0) return '';
+        return `
+      <section class="mode-section" aria-labelledby="section-${s.id}">
+        <h2 class="section-title" id="section-${s.id}">${s.title}</h2>
+        <div class="mode-grid">
+          ${modes
+            .map(
+              (m) => `
           <a class="mode-tile" href="#${m.entryPath}">
             <span class="mode-icon">${m.icon}</span>
             <span class="mode-title">${m.title}</span>
             <span class="mode-tagline">${m.tagline}</span>
           </a>`,
-        ).join('')}
-      </section>
+            )
+            .join('')}
+        </div>
+      </section>`;
+      }).join('')}
     </main>`;
 };

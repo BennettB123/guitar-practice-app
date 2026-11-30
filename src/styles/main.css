@@ -109,6 +109,19 @@ button {
 .hero-strings span:nth-child(5) { height: 3px; }
 .hero-strings span:nth-child(6) { height: 3.5px; }
 
+.mode-section + .mode-section {
+  margin-top: 28px;
+}
+
+.section-title {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -149,6 +162,7 @@ button {
 .mode-icon .fretboard line { stroke: #dfe9fb; stroke-width: 1.4; }
 .mode-icon .fretboard .fret { stroke: rgba(255, 255, 255, 0.45); stroke-width: 2; }
 .mode-icon .dot { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
+.mode-icon .stem { stroke: var(--accent); stroke-width: 1.8; }
 .mode-icon .qmark { fill: #fff; font: 800 13px system-ui, sans-serif; }
 
 .mode-title {
@@ -748,4 +762,84 @@ button {
 @keyframes dot-in {
   from { transform: translate(-50%, -50%) scale(0); }
   to { transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---------- Clef games ---------- */
+.staff-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 12px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--border);
+}
+
+.staff-card .prompt-label {
+  margin: 0;
+}
+
+.staff-holder {
+  width: 100%;
+}
+
+.staff {
+  display: block;
+  width: 100%;
+  max-height: 46dvh;
+  margin: 0 auto;
+}
+
+.staff-lines line,
+.staff .ledger {
+  stroke: #dfe9fb;
+  stroke-width: 1.1;
+}
+
+.staff .clef path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.staff .clef circle {
+  fill: #fff;
+}
+
+.staff .clef text {
+  fill: #fff;
+  font: 700 11px system-ui, sans-serif;
+}
+
+.staff .note {
+  animation: pop 0.3s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.staff .notehead {
+  fill: #fff;
+  filter: drop-shadow(0 0 4px rgba(108, 192, 255, 0.9));
+}
+
+.staff .stem {
+  stroke: #fff;
+  stroke-width: 1.4;
+}
+
+.staff .accidental {
+  fill: #fff;
+  font: 400 20px system-ui, sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.clef-hint {
+  margin: 0;
+  min-height: 1.3em;
+  font-size: 0.9rem;
+  color: var(--accent);
+  text-align: center;
 }

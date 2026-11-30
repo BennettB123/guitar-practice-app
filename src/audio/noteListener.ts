@@ -1,7 +1,10 @@
 import type { PitchClass } from '../music/notes';
 
 export interface ListenerFrame {
-  /** Detected pitch class, or null for silence / unpitched input. */
+  /**
+   * Detected note, or null for silence / unpitched input. Usually a pitch class; pass a
+   * MIDI note number instead when the octave matters — the listener only compares values.
+   */
   pitchClass: PitchClass | null;
   rms: number;
   /** Timestamp in milliseconds. */

@@ -15,13 +15,14 @@ const icon = `
 
 export const noteFinderMode: PracticeMode = {
   id: 'note-finder',
-  title: 'Play the Note',
+  section: 'with-guitar',
+  title: 'Play Note by String',
   tagline: 'Learn the notes on the fretboard',
   icon,
   entryPath: '/note-finder',
   routes: {
     '/note-finder': createSettingsPage({
-      title: 'Play the Note',
+      title: 'Play Note by String',
       intro:
         "You'll be asked to play a note on a specific string. Play it on your guitar and the app will listen through your microphone.",
       storageKey: NOTE_FINDER_SETTINGS_KEY,

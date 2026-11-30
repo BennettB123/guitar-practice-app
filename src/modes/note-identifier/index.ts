@@ -17,13 +17,14 @@ const icon = `
 
 export const noteIdentifierMode: PracticeMode = {
   id: 'note-identifier',
-  title: 'Note Identifier',
+  section: 'without-guitar',
+  title: 'Identify Note on Fretboard',
   tagline: 'Name the note shown on the neck',
   icon,
   entryPath: '/note-identifier',
   routes: {
     '/note-identifier': createSettingsPage({
-      title: 'Note Identifier',
+      title: 'Identify Note on Fretboard',
       intro: 'A blue dot will appear on the fretboard. Tap the name of the note it marks.',
       storageKey: NOTE_IDENTIFIER_SETTINGS_KEY,
       playPath: '/note-identifier/play',
