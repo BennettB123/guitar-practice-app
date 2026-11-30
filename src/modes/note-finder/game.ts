@@ -139,7 +139,7 @@ export function renderGame(root: HTMLElement): Cleanup {
     const pitch = detectPitch(buffer, engine.context.sampleRate);
     const note = pitch ? frequencyToNote(pitch.frequency) : null;
 
-    levelBar.style.width = `${Math.min(100, level * 400)}%`;
+    levelBar.style.width = `${Math.min(100, level * 60)}%`;
     if (note) heardNote.textContent = displayNoteName(spell(note.pitchClass));
     heardNote.classList.toggle('dim', !note);
 

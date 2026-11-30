@@ -1,5 +1,8 @@
 export class MicrophoneError extends Error {}
 
+/** Software gain applied to the mic signal before analysis. */
+export const INPUT_GAIN = 10;
+
 /** Owns the shared AudioContext and the microphone analyser used for pitch detection. */
 export class AudioEngine {
   private constructor(
@@ -25,7 +28,12 @@ export class AudioEngine {
       const analyser = context.createAnalyser();
       analyser.fftSize = 4096;
       analyser.smoothingTimeConstant = 0;
-      context.createMediaStreamSource(stream).connect(analyser);
+      // Echo cancellation / noise suppression / auto gain are off (they mangle sustained notes),
+      // which leaves laptop and phone mics very quiet — so boost the signal in software.
+      const boost = context.createGain();
+      boost.gain.value = INPUT_GAIN;
+      context.createMediaStreamSource(stream).connect(boost);
+      boost.connect(analyser);
       await context.resume();
       return new AudioEngine(context, analyser, stream);
     } catch (err) {
