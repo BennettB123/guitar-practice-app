@@ -4,11 +4,15 @@ export interface NoteSettings {
   naturalsOnly: boolean;
   /** Indices into GUITAR_STRINGS (0 = low E) that the string-based games may use. Omitted = all. */
   enabledStrings?: number[];
+  /** Interval Training: ask with qualities (Minor 3rd) instead of generic sizes (3rd). */
+  specificIntervals?: boolean;
+  /** Interval Training: which qualities (Minor, Major, …) specific mode asks about. Omitted = all. */
+  enabledQualities?: string[];
 }
 
 const ALL_STRINGS = GUITAR_STRINGS.map((_, i) => i);
 
-const DEFAULTS: NoteSettings = { naturalsOnly: true, enabledStrings: ALL_STRINGS };
+const DEFAULTS: NoteSettings = { naturalsOnly: true, enabledStrings: ALL_STRINGS, specificIntervals: false };
 
 /** The strings a game may pick from; never empty (falls back to every string). */
 export function activeStrings(settings: NoteSettings): number[] {

@@ -882,3 +882,67 @@ button {
 .string-picker + .toggle-hint {
   margin-top: 10px;
 }
+
+.toggle-row + .toggle-row {
+  margin-top: 18px;
+}
+
+/* ---------- Interval Training ---------- */
+.mode-icon .interval-arc {
+  fill: none;
+  stroke: #dfe9fb;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.interval-card {
+  gap: 2px;
+}
+
+.interval-name {
+  margin-top: 8px;
+  font-size: clamp(1.8rem, 9vw, 2.4rem);
+  font-weight: 800;
+  color: var(--accent);
+  text-align: center;
+}
+
+.interval-of {
+  font-size: 1.1rem;
+  color: var(--muted);
+}
+
+.interval-answers.specific .answer {
+  min-height: 50px;
+  font-size: 1.15rem;
+}
+
+.interval-answers.specific .answer.accidental-choice {
+  background: linear-gradient(180deg, var(--surface), var(--bg-2));
+}
+
+/* Interval quality picker (Interval Training settings) */
+.quality-options {
+  margin-top: 14px;
+}
+
+.quality-options[hidden] {
+  display: none;
+}
+
+.chip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.string-chip.quality-chip {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.chip-picker + .toggle-hint {
+  margin-top: 10px;
+}

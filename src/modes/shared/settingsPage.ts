@@ -1,4 +1,5 @@
 import { navigate, type View } from '../../router';
+import { activeSpecificIntervals, QUALITIES } from '../../music/intervals';
 import { GUITAR_STRINGS } from '../../music/notes';
 import { BACK_ICON } from '../../ui/icons';
 import { activeStrings, loadSettings, saveSettings } from './settingsStore';
@@ -10,6 +11,10 @@ export interface SettingsPageConfig {
   playPath: string;
   /** Show the "which strings to include" picker (string-based games only). */
   stringSelection?: boolean;
+  /** Show the generic/specific intervals toggle (Interval Training). */
+  intervalOptions?: boolean;
+  /** Overrides the hint under "Natural notes only". */
+  naturalsHint?: string;
 }
 
 /** Pre-game options page shared by the note-based modes. */
@@ -17,6 +22,7 @@ export function createSettingsPage(config: SettingsPageConfig): View {
   return (root) => {
     const settings = loadSettings(config.storageKey);
     const enabled = new Set(activeStrings(settings));
+    const qualities = new Set<string>(activeSpecificIntervals(settings).map((i) => i.quality!));
     root.innerHTML = `
       <main class="screen settings">
         <header class="topbar">
@@ -50,25 +56,65 @@ export function createSettingsPage(config: SettingsPageConfig): View {
           <label class="toggle-row">
             <span>
               <span class="toggle-label">Natural notes only</span>
-              <span class="toggle-hint">Only A, B, C, D, E, F, G (no sharps or flats)</span>
+              <span class="toggle-hint">${config.naturalsHint ?? 'Only A, B, C, D, E, F, G (no sharps or flats)'}</span>
             </span>
             <input type="checkbox" class="toggle" id="naturals-only" ${settings.naturalsOnly ? 'checked' : ''} />
           </label>
+          ${
+            config.intervalOptions
+              ? `<label class="toggle-row">
+            <span>
+              <span class="toggle-label">Specific intervals</span>
+              <span class="toggle-hint">Include the quality, e.g. "Minor 3rd of C" = E♭. Off: generic sizes only, e.g. "3rd of C" = E.</span>
+            </span>
+            <input type="checkbox" class="toggle" id="specific-intervals" ${settings.specificIntervals ? 'checked' : ''} />
+          </label>
+          <div class="quality-options" id="quality-options" ${settings.specificIntervals ? '' : 'hidden'}>
+            <div class="chip-picker" role="group" aria-label="Interval qualities to include">
+              ${QUALITIES.map(
+                (q) => `<button type="button" class="string-chip quality-chip" data-quality="${q}" aria-pressed="${qualities.has(q)}">${q}</button>`,
+              ).join('')}
+            </div>
+            <p class="toggle-hint">Tap a quality to include or exclude it. At least one must stay on.</p>
+          </div>`
+              : ''
+          }
         </section>
 
         <button class="btn-primary" id="start">Start</button>
       </main>`;
 
     const naturals = root.querySelector<HTMLInputElement>('#naturals-only')!;
+    const specific = root.querySelector<HTMLInputElement>('#specific-intervals');
     const save = () =>
       saveSettings(config.storageKey, {
         ...settings,
         naturalsOnly: naturals.checked,
         enabledStrings: [...enabled].sort((a, b) => a - b),
+        specificIntervals: specific?.checked ?? settings.specificIntervals,
+        enabledQualities: QUALITIES.filter((q) => qualities.has(q)),
       });
     naturals.addEventListener('change', save);
+    specific?.addEventListener('change', () => {
+      root.querySelector<HTMLElement>('#quality-options')!.hidden = !specific.checked;
+      save();
+    });
 
-    root.querySelectorAll<HTMLButtonElement>('.string-chip').forEach((chip) => {
+    root.querySelectorAll<HTMLButtonElement>('.quality-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const quality = chip.dataset.quality!;
+        if (qualities.has(quality)) {
+          if (qualities.size === 1) return; // keep at least one quality on
+          qualities.delete(quality);
+        } else {
+          qualities.add(quality);
+        }
+        chip.setAttribute('aria-pressed', String(qualities.has(quality)));
+        save();
+      });
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('.string-chip[data-index]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const index = Number(chip.dataset.index);
         if (enabled.has(index)) {
