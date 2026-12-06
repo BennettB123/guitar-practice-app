@@ -13,6 +13,8 @@ export interface SettingsPageConfig {
   stringSelection?: boolean;
   /** Show the generic/specific intervals toggle (Interval Training). */
   intervalOptions?: boolean;
+  /** Show the "Hide fretboard" toggle (Identify Note on Fretboard). */
+  hideFretboardOption?: boolean;
   /** Overrides the hint under "Natural notes only". */
   naturalsHint?: string;
 }
@@ -61,6 +63,17 @@ export function createSettingsPage(config: SettingsPageConfig): View {
             <input type="checkbox" class="toggle" id="naturals-only" ${settings.naturalsOnly ? 'checked' : ''} />
           </label>
           ${
+            config.hideFretboardOption
+              ? `<label class="toggle-row">
+            <span>
+              <span class="toggle-label">Hide fretboard</span>
+              <span class="toggle-hint">Just show the string and fret number in large text</span>
+            </span>
+            <input type="checkbox" class="toggle" id="hide-fretboard" ${settings.hideFretboard ? 'checked' : ''} />
+          </label>`
+              : ''
+          }
+          ${
             config.intervalOptions
               ? `<label class="toggle-row">
             <span>
@@ -86,6 +99,7 @@ export function createSettingsPage(config: SettingsPageConfig): View {
 
     const naturals = root.querySelector<HTMLInputElement>('#naturals-only')!;
     const specific = root.querySelector<HTMLInputElement>('#specific-intervals');
+    const hideFretboard = root.querySelector<HTMLInputElement>('#hide-fretboard');
     const save = () =>
       saveSettings(config.storageKey, {
         ...settings,
@@ -93,8 +107,10 @@ export function createSettingsPage(config: SettingsPageConfig): View {
         enabledStrings: [...enabled].sort((a, b) => a - b),
         specificIntervals: specific?.checked ?? settings.specificIntervals,
         enabledQualities: QUALITIES.filter((q) => qualities.has(q)),
+        hideFretboard: hideFretboard?.checked ?? settings.hideFretboard,
       });
     naturals.addEventListener('change', save);
+    hideFretboard?.addEventListener('change', save);
     specific?.addEventListener('change', () => {
       root.querySelector<HTMLElement>('#quality-options')!.hidden = !specific.checked;
       save();

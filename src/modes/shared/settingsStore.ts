@@ -8,6 +8,8 @@ export interface NoteSettings {
   specificIntervals?: boolean;
   /** Interval Training: which qualities (Minor, Major, …) specific mode asks about. Omitted = all. */
   enabledQualities?: string[];
+  /** Identify Note on Fretboard: show only the string and fret as text, no fretboard drawing. */
+  hideFretboard?: boolean;
 }
 
 const ALL_STRINGS = GUITAR_STRINGS.map((_, i) => i);

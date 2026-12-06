@@ -605,16 +605,52 @@ button {
   }
 }
 
-/* ---------- Note Identifier ---------- */
+/* ---------- Identify Note on Fretboard ---------- */
+/* The game fills exactly one screen so the neck can stretch into whatever space the answers leave. */
+.identifier {
+  height: 100dvh;
+  min-height: 0;
+}
+
+.identifier .topbar h1 {
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+button.icon-btn {
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.gear-icon {
+  display: block;
+}
+
 .identifier-board {
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 16px 10px 12px;
+  padding: 14px 10px 12px;
   border-radius: var(--radius);
   background: linear-gradient(160deg, var(--surface-2), var(--surface));
   border: 1px solid var(--border);
+}
+
+.identifier.text-only .identifier-board {
+  flex: 0 1 auto;
+  margin-block: auto; /* sit in the middle of the free space */
+  gap: 18px;
+  padding: 22px 12px 28px;
 }
 
 .identifier-board .prompt-label {
@@ -627,19 +663,44 @@ button {
   color: var(--muted);
 }
 
-.neck {
-  --row: clamp(26px, 7vw, 34px);
+.neck-holder {
+  flex: 1 1 auto;
+  min-height: 0;
   width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.neck {
   display: grid;
-  grid-template-columns: 22px repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(6, var(--row)) 18px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #1a2f57 0, #0f1f40 calc(var(--row) * 6), transparent calc(var(--row) * 6));
+  background: linear-gradient(180deg, #1a2f57, #0f1f40);
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45);
   overflow: hidden;
 }
 
-.nb-label {
+/* Horizontal: strings are rows (high E on top), frets are columns. */
+.neck.horizontal {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  max-height: 260px;
+  grid-template-columns: 22px repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr)) 18px;
+}
+
+/* Vertical: strings are columns (low E on the left), frets run down the screen. */
+.neck.vertical {
+  width: min(100%, 360px);
+  height: 100%;
+  min-height: 300px;
+  grid-template-columns: 26px repeat(6, minmax(0, 1fr));
+  grid-template-rows: 24px repeat(12, minmax(0, 1fr));
+}
+
+.nb-label,
+.nb-num {
   display: grid;
   place-items: center;
   font-size: 0.8rem;
@@ -648,42 +709,70 @@ button {
   background: var(--bg-2);
 }
 
-.nb-cell {
-  position: relative;
-  border-right: 2px solid #b9c4d4;
+.nb-num {
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
-.nb-cell[data-fret='1'] {
-  border-left: 5px solid #e8eef8;
+.nb-cell {
+  position: relative;
+  container-type: size; /* lets the dot size itself to the cell */
 }
 
 .nb-cell::before {
   content: '';
   position: absolute;
+  background: var(--string);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.neck.horizontal .nb-cell {
+  border-right: 2px solid #b9c4d4;
+}
+
+.neck.horizontal .nb-cell[data-fret='1'] {
+  border-left: 5px solid #e8eef8;
+}
+
+.neck.horizontal .nb-cell::before {
   left: 0;
   right: 0;
   top: 50%;
   height: var(--gauge);
   transform: translateY(-50%);
-  background: var(--string);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.neck.vertical .nb-cell {
+  border-bottom: 2px solid #b9c4d4;
+}
+
+.neck.vertical .nb-cell[data-fret='1'] {
+  border-top: 5px solid #e8eef8;
+}
+
+.neck.vertical .nb-cell::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--gauge);
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #e8eef8, #9aa7bb 55%, #6f7b8e);
 }
 
 .nb-inlay {
   background: radial-gradient(circle at 50% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
 }
 
-.nb-inlay.double {
+.neck.horizontal .nb-inlay.double {
   background:
     radial-gradient(circle at 50% 33.3%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
     radial-gradient(circle at 50% 66.7%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
 }
 
-.nb-num {
-  display: grid;
-  place-items: center;
-  font-size: 0.7rem;
-  color: var(--muted);
+.neck.vertical .nb-inlay.double {
+  background:
+    radial-gradient(circle at 33.3% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
+    radial-gradient(circle at 66.7% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
 }
 
 .nb-dot {
@@ -691,7 +780,7 @@ button {
   z-index: 1;
   left: 50%;
   top: 50%;
-  width: min(22px, calc(var(--row) - 6px));
+  width: min(26px, 80cqmin);
   aspect-ratio: 1;
   border-radius: 50%;
   transform: translate(-50%, -50%);
@@ -699,6 +788,123 @@ button {
   border: 2px solid #fff;
   box-shadow: 0 0 12px 3px rgba(108, 192, 255, 0.8);
   animation: dot-in 0.3s ease-out;
+}
+
+/* "Hide fretboard": big string + fret readout. */
+.position-text {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+}
+
+/* Side by side only when there's room for "High E" on one line (e.g. a phone held sideways). */
+@media (min-width: 600px) {
+  .position-text {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.position-text > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.position-big {
+  font-size: clamp(2.8rem, 15vw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 30px rgba(108, 192, 255, 0.6);
+}
+
+.position-big.pop {
+  animation: pop 0.35s ease-out;
+}
+
+/* In-game layout popup. */
+.options-overlay[hidden] {
+  display: none;
+}
+
+.options-card {
+  width: min(100%, 380px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.options-card h2 {
+  margin: 0;
+}
+
+.layout-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.layout-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.layout-option:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(47, 124, 246, 0.18);
+}
+
+.layout-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--primary);
+}
+
+/* Phone turned sideways: use the extra width, drop non-essential text, shrink buttons. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .identifier {
+    max-width: 960px;
+    gap: 8px;
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .identifier .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .identifier-board > .prompt-label,
+  .identifier .position-hint {
+    display: none;
+  }
+
+  .identifier-board {
+    padding: 8px;
+  }
+
+  .identifier .answer {
+    min-height: 44px;
+  }
+
+  .identifier .answer.accidental {
+    min-height: 40px;
+  }
+
+  .neck.horizontal {
+    max-height: none;
+    min-height: 120px;
+  }
 }
 
 .answers {

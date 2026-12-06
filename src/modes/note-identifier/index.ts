@@ -29,6 +29,7 @@ export const noteIdentifierMode: PracticeMode = {
       storageKey: NOTE_IDENTIFIER_SETTINGS_KEY,
       playPath: '/note-identifier/play',
       stringSelection: true,
+      hideFretboardOption: true,
     }),
     '/note-identifier/play': renderIdentifierGame,
   },
