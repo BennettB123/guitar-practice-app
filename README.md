@@ -1,6 +1,14 @@
 # Guitar Practice
 A mobile-first web app with practice modes and games for guitar.
 
+<p align="center">
+  <img src=".assets/home.jpg" alt="Home screen with the With Guitar and Without Guitar game sections" height="520" />
+  &nbsp;
+  <img src=".assets/play-note-on-clef.jpg" alt="Play Note on Clef: a note on the treble clef to play on the guitar" height="520" />
+  &nbsp;
+  <img src=".assets/identify-note-on-fretboard.jpg" alt="Identify Note on Fretboard in vertical mode, with a dot on the B string, 3rd fret" height="520" />
+</p>
+
 
 ## Modes
 ### With Guitar
