@@ -1,5 +1,8 @@
+import { loadAppSettings } from '../settings/appSettings';
+
 /** Bright two-note bell "chime" for a correct answer. */
 export function playChime(ctx: AudioContext): void {
+  if (!loadAppSettings().soundEffects) return;
   const start = ctx.currentTime + 0.01;
   // E6 then B6: a rising fifth.
   [
@@ -27,6 +30,7 @@ export function playChime(ctx: AudioContext): void {
 
 /** Low, buzzy "eghh" for a wrong answer. */
 export function playBuzz(ctx: AudioContext): void {
+  if (!loadAppSettings().soundEffects) return;
   const t = ctx.currentTime + 0.01;
   const duration = 0.42;
   const filter = ctx.createBiquadFilter();
