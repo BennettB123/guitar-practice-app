@@ -1,5 +1,6 @@
 import type { View } from './router';
 import { MODES, SECTIONS } from './modes/registry';
+import { GEAR_ICON } from './ui/icons';
 
 export const renderHome: View = (root) => {
   root.innerHTML = `
@@ -8,6 +9,7 @@ export const renderHome: View = (root) => {
         <div class="hero-strings" aria-hidden="true">${'<span></span>'.repeat(6)}</div>
         <h1>Guitar Practice</h1>
         <p>Pick a mode and start playing</p>
+        <a class="icon-btn options-link" href="#/options" aria-label="Options">${GEAR_ICON}</a>
       </header>
       ${SECTIONS.map((s) => {
         const modes = MODES.filter((m) => m.section === s.id);
