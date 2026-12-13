@@ -28,6 +28,7 @@ export const clefIdentifierMode: PracticeMode = {
       intro: 'A note will appear on the treble clef. Tap the name of the note.',
       storageKey: CLEF_IDENTIFIER_SETTINGS_KEY,
       playPath: '/clef-identifier/play',
+      keySignatureOption: true,
     }),
     '/clef-identifier/play': renderClefIdentifierGame,
   },

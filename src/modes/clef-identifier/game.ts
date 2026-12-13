@@ -1,4 +1,5 @@
 import { playBuzz, playChime } from '../../audio/sounds';
+import { describeKeySignature, keySignatureFor, type KeySignature } from '../../music/keySignature';
 import { noteNameToPitchClass, notesMatch } from '../../music/notes';
 import { generateStaffNote, type StaffNote } from '../../music/staff';
 import type { Cleanup } from '../../router';
@@ -47,7 +48,12 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
   let unlockTimer: number | undefined;
 
   const showTarget = () => {
-    staff.innerHTML = staffSvg(target, 'Note on a treble clef staff');
+    if (settings.naturalsOnly) {
+      staff.innerHTML = staffSvg(target, 'Note on a treble clef staff');
+    } else {
+      const keySignature: KeySignature | null = keySignatureFor(target, settings.keySignatureStyle ?? 'single');
+      staff.innerHTML = staffSvg(target, `Note on a treble clef staff with ${describeKeySignature(keySignature)}`, { keySignature });
+    }
     buttons.forEach((b) => b.classList.remove('wrong', 'right'));
   };
 
