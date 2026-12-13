@@ -1,3 +1,4 @@
+import type { KeySignatureStyle } from '../../music/keySignature';
 import { GUITAR_STRINGS } from '../../music/notes';
 
 export interface NoteSettings {
@@ -10,6 +11,8 @@ export interface NoteSettings {
   enabledQualities?: string[];
   /** Identify Note on Fretboard: show only the string and fret as text, no fretboard drawing. */
   hideFretboard?: boolean;
+  /** Identify Note on Clef: how sharps and flats are shown in the key signature. Omitted = single. */
+  keySignatureStyle?: KeySignatureStyle;
 }
 
 const ALL_STRINGS = GUITAR_STRINGS.map((_, i) => i);

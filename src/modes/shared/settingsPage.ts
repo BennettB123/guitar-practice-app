@@ -1,5 +1,6 @@
 import { navigate, type View } from '../../router';
 import { activeSpecificIntervals, QUALITIES } from '../../music/intervals';
+import type { KeySignatureStyle } from '../../music/keySignature';
 import { GUITAR_STRINGS } from '../../music/notes';
 import { BACK_ICON } from '../../ui/icons';
 import { activeStrings, loadSettings, saveSettings } from './settingsStore';
@@ -15,9 +16,20 @@ export interface SettingsPageConfig {
   intervalOptions?: boolean;
   /** Show the "Hide fretboard" toggle (Identify Note on Fretboard). */
   hideFretboardOption?: boolean;
+  /** Show the key-signature style choice when sharps and flats are on (Identify Note on Clef). */
+  keySignatureOption?: boolean;
   /** Overrides the hint under "Natural notes only". */
   naturalsHint?: string;
 }
+
+const KEY_STYLES: [KeySignatureStyle, string][] = [
+  ['single', 'Single symbol'],
+  ['random', 'Random key'],
+];
+const KEY_STYLE_HINTS: Record<KeySignatureStyle, string> = {
+  single: "Only the note's own sharp or flat, placed in the key signature by the clef.",
+  random: 'A random key signature that includes the sharp or flat. Natural notes can get one too.',
+};
 
 /** Pre-game options page shared by the note-based modes. */
 export function createSettingsPage(config: SettingsPageConfig): View {
@@ -25,6 +37,7 @@ export function createSettingsPage(config: SettingsPageConfig): View {
     const settings = loadSettings(config.storageKey);
     const enabled = new Set(activeStrings(settings));
     const qualities = new Set<string>(activeSpecificIntervals(settings).map((i) => i.quality!));
+    let keyStyle: KeySignatureStyle = settings.keySignatureStyle ?? 'single';
     root.innerHTML = `
       <main class="screen settings">
         <header class="topbar">
@@ -62,6 +75,21 @@ export function createSettingsPage(config: SettingsPageConfig): View {
             </span>
             <input type="checkbox" class="toggle" id="naturals-only" ${settings.naturalsOnly ? 'checked' : ''} />
           </label>
+          ${
+            config.keySignatureOption
+              ? `<div class="quality-options" id="key-signature-options" ${settings.naturalsOnly ? 'hidden' : ''}>
+            <span class="toggle-label">Sharps and flats</span>
+            <div class="chip-picker" role="radiogroup" aria-label="How sharps and flats are shown">
+              ${KEY_STYLES.map(
+                ([style, label]) =>
+                  `<button type="button" class="string-chip quality-chip key-style-chip" role="radio" data-style="${style}"
+                     aria-checked="${keyStyle === style}" aria-pressed="${keyStyle === style}">${label}</button>`,
+              ).join('')}
+            </div>
+            <p class="toggle-hint" id="key-style-hint">${KEY_STYLE_HINTS[keyStyle]}</p>
+          </div>`
+              : ''
+          }
           ${
             config.hideFretboardOption
               ? `<label class="toggle-row">
@@ -108,8 +136,25 @@ export function createSettingsPage(config: SettingsPageConfig): View {
         specificIntervals: specific?.checked ?? settings.specificIntervals,
         enabledQualities: QUALITIES.filter((q) => qualities.has(q)),
         hideFretboard: hideFretboard?.checked ?? settings.hideFretboard,
+        keySignatureStyle: keyStyle,
       });
-    naturals.addEventListener('change', save);
+    const keyOptions = root.querySelector<HTMLElement>('#key-signature-options');
+    naturals.addEventListener('change', () => {
+      if (keyOptions) keyOptions.hidden = naturals.checked;
+      save();
+    });
+    root.querySelectorAll<HTMLButtonElement>('.key-style-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        keyStyle = chip.dataset.style as KeySignatureStyle;
+        root.querySelectorAll<HTMLButtonElement>('.key-style-chip').forEach((c) => {
+          const on = String(c === chip);
+          c.setAttribute('aria-checked', on);
+          c.setAttribute('aria-pressed', on);
+        });
+        root.querySelector('#key-style-hint')!.textContent = KEY_STYLE_HINTS[keyStyle];
+        save();
+      });
+    });
     hideFretboard?.addEventListener('change', save);
     specific?.addEventListener('change', () => {
       root.querySelector<HTMLElement>('#quality-options')!.hidden = !specific.checked;

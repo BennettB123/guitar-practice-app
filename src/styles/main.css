@@ -1049,6 +1049,22 @@ button.icon-btn {
   dominant-baseline: central;
 }
 
+.staff .key-sharp line {
+  stroke: #fff;
+  stroke-width: 1;
+}
+
+.staff .key-sharp .bar {
+  stroke-width: 2.2;
+}
+
+.staff .key-flat {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
 .clef-hint {
   margin: 0;
   min-height: 1.3em;
