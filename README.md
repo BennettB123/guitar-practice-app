@@ -21,6 +21,7 @@ These listen to your guitar through the microphone.
 - **Identify Note on Fretboard**: Name the note marked by a dot on the fretboard. The neck can be shown vertically, horizontally, or just as text.
 - **Identify Note on Clef**: Name the note shown on the treble clef staff.
 - **Interval Training**: Name the note an interval above a starting note, for example "Minor 3rd of C" is E♭.
+- **Interval Ear Training**: Hear two notes and name the interval between them. Choose which of the 12 intervals to include (with quick picks for the major and natural minor scales), whether they only go upward, and whether they can span two octaves. Notes stay between C4 and C6.
 
 
 ## Getting started

@@ -1,6 +1,7 @@
 import type { Routes } from '../router';
 import { clefIdentifierMode } from './clef-identifier';
 import { clefPlayerMode } from './clef-player';
+import { earTrainingMode } from './ear-training';
 import { intervalTrainingMode } from './interval-training';
 import { noteFinderMode } from './note-finder';
 import { noteIdentifierMode } from './note-identifier';
@@ -27,4 +28,4 @@ export interface PracticeMode {
 }
 
 /** Every practice mode/game shown on the home grid. Add new modes here. */
-export const MODES: readonly PracticeMode[] = [noteFinderMode, clefPlayerMode, noteIdentifierMode, clefIdentifierMode, intervalTrainingMode];
+export const MODES: readonly PracticeMode[] = [noteFinderMode, clefPlayerMode, noteIdentifierMode, clefIdentifierMode, intervalTrainingMode, earTrainingMode];

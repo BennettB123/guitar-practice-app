@@ -1175,3 +1175,92 @@ button.icon-btn {
 .chip-picker + .toggle-hint {
   margin-top: 10px;
 }
+
+/* ---------- Interval Ear Training ---------- */
+.mode-icon .sound-wave {
+  fill: none;
+  stroke: #dfe9fb;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.preset-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 12px;
+}
+
+.preset-picker .preset-chip {
+  padding: 0 6px;
+  font-size: 0.95rem;
+}
+
+.ear-interval-picker,
+.ear-answer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ear-interval-chip,
+.ear-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 2px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ear-interval-chip span:last-child:not(:first-child),
+.ear-answer span:last-child:not(:first-child) {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.ear-card {
+  gap: 14px;
+}
+
+.ear-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  justify-content: center;
+}
+
+.ear-play.nudge {
+  animation: nudge 0.4s ease-in-out;
+}
+
+@keyframes nudge {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.ear-reveal {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.ear-game:not(.ear-played) .ear-answer {
+  opacity: 0.55;
+}
+
+.ear-group-label {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.ear-interval-picker + .toggle-hint {
+  margin-top: 10px;
+}
