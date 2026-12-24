@@ -135,6 +135,3 @@ export function isCorrectAnswer(question: IntervalQuestion, guess: SpelledNote):
   if (guess.letter !== question.answer.letter) return false;
   return !question.specific || guess.accidental === question.answer.accidental;
 }
-
-/** Fisher–Yates shuffle (returns a new array). */
-
