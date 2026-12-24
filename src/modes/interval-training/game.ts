@@ -12,9 +12,10 @@ import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
 import { shuffled } from '../../util/shuffle';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
+import { INTERVAL_TRAINING_SETTINGS_KEY, intervalTrainingOptions } from './options';
 
-export const INTERVAL_TRAINING_SETTINGS_KEY = 'guitar-practice.interval-training.settings';
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
@@ -24,15 +25,14 @@ const ACCIDENTAL_ROWS: SpelledNote['accidental'][] = [1, 0, -1];
 const ANSWER_LETTERS: Letter[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
-  const settings = loadSettings(INTERVAL_TRAINING_SETTINGS_KEY);
-  const specific = !!settings.specificIntervals;
-  const shuffle = loadAppSettings().shuffleAnswers;
+  let settings = loadSettings(INTERVAL_TRAINING_SETTINGS_KEY);
+  let shuffle = loadAppSettings().shuffleAnswers;
   root.innerHTML = `
     <main class="screen game interval-game">
       <header class="topbar">
         <a class="icon-btn" href="#/interval-training" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Interval Training</h1>
-        <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="prompt-card interval-card" aria-live="assertive">
@@ -42,7 +42,7 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
         <span class="prompt-note" id="root-note"></span>
       </section>
 
-      <section class="answers interval-answers ${specific ? 'specific' : 'generic'}" id="answers" aria-label="Answers"></section>
+      <section class="answers interval-answers" id="answers" aria-label="Answers"></section>
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;
@@ -66,6 +66,9 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
 
   /** Fresh answer buttons for each question, in a new order when shuffling is on (columns stay aligned across rows). */
   const renderAnswers = () => {
+    const specific = question.specific;
+    answers.classList.toggle('specific', specific);
+    answers.classList.toggle('generic', !specific);
     const letters = shuffle ? shuffled(ANSWER_LETTERS) : ANSWER_LETTERS;
     answers.innerHTML = specific
       ? ACCIDENTAL_ROWS.map(
@@ -84,6 +87,14 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
     renderAnswers();
   };
 
+  const nextQuestion = () => {
+    window.clearTimeout(nextTimer);
+    window.clearTimeout(unlockTimer);
+    question = generateIntervalQuestion(settings, Math.random, question);
+    showQuestion();
+    locked = false;
+  };
+
   const answer = (btn: HTMLButtonElement) => {
     if (locked || btn.classList.contains('wrong')) return;
     // Created inside the tap so mobile browsers allow playback.
@@ -100,11 +111,7 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
       btn.classList.add('right');
       playChime(audio);
       feedback.show('correct', CORRECT_FEEDBACK_MS);
-      nextTimer = window.setTimeout(() => {
-        question = generateIntervalQuestion(settings, Math.random, question);
-        showQuestion();
-        locked = false;
-      }, CORRECT_FEEDBACK_MS);
+      nextTimer = window.setTimeout(nextQuestion, CORRECT_FEEDBACK_MS);
     } else {
       btn.classList.add('wrong');
       playBuzz(audio);
@@ -120,11 +127,22 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.answer');
     if (btn) answer(btn);
   });
+  const menu = attachOptionsMenu(main, intervalTrainingOptions, {
+    onClose: () => {
+      const previous = settings;
+      const wasShuffled = shuffle;
+      settings = loadSettings(INTERVAL_TRAINING_SETTINGS_KEY);
+      shuffle = loadAppSettings().shuffleAnswers;
+      if (settingsDiffer(previous, settings, ['naturalsOnly', 'specificIntervals', 'enabledQualities'])) nextQuestion();
+      else if (shuffle !== wasShuffled) renderAnswers();
+    },
+  });
   showQuestion();
 
   return () => {
     window.clearTimeout(nextTimer);
     window.clearTimeout(unlockTimer);
+    menu.dispose();
     feedback.dispose();
     void audio?.close();
   };

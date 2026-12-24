@@ -3,35 +3,24 @@ import { GUITAR_STRINGS, noteNameToPitchClass, notesMatch } from '../../music/no
 import type { Cleanup } from '../../router';
 import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
-import { BACK_ICON, GEAR_ICON } from '../../ui/icons';
-import { shuffleChildren } from '../../util/shuffle';
-import { answerButtonsMarkup } from '../shared/answerButtons';
+import { BACK_ICON } from '../../ui/icons';
+import { answerRowsMarkup } from '../shared/answerButtons';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
+import {
+  loadHideStringLetters,
+  loadLayout,
+  NOTE_IDENTIFIER_SETTINGS_KEY,
+  noteIdentifierOptions,
+  type LayoutChoice,
+} from './options';
 import { FRET_COUNT, generatePosition, type FretPosition } from './positionGenerator';
-
-export const NOTE_IDENTIFIER_SETTINGS_KEY = 'guitar-practice.note-identifier.settings';
-/** In-game layout choice, kept separately from the pre-game settings. */
-const LAYOUT_KEY = 'guitar-practice.note-identifier.layout';
-const HIDE_STRING_LETTERS_KEY = 'guitar-practice.note-identifier.hide-string-letters';
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
 const INLAY_FRETS = [3, 5, 7, 9];
 
-/** "auto" follows the screen: vertical when the phone is upright, horizontal when it's turned sideways. */
-type LayoutChoice = 'auto' | 'horizontal' | 'vertical';
 type Orientation = 'horizontal' | 'vertical';
-
-const LAYOUT_OPTIONS: { value: LayoutChoice; label: string; hint: string }[] = [
-  { value: 'auto', label: 'Auto', hint: 'Vertical when your phone is upright, horizontal when you turn it sideways' },
-  { value: 'horizontal', label: 'Horizontal', hint: 'Neck runs left to right, high E on top (like tab)' },
-  { value: 'vertical', label: 'Vertical', hint: 'Neck runs top to bottom, low E on the left (like a chord chart)' },
-];
-
-function loadLayout(): LayoutChoice {
-  const saved = localStorage.getItem(LAYOUT_KEY);
-  return saved === 'horizontal' || saved === 'vertical' ? saved : 'auto';
-}
 
 const landscapeQuery = () => window.matchMedia('(orientation: landscape)');
 
@@ -74,75 +63,36 @@ function fretboardMarkup(orientation: Orientation): string {
   return `<div class="neck ${orientation}" role="img" aria-label="Guitar neck, frets 1 to 12">${parts.join('')}</div>`;
 }
 
-function layoutPopupMarkup(choice: LayoutChoice, hideLetters: boolean): string {
-  return `
-    <div class="overlay options-overlay" id="options-overlay" hidden>
-      <div class="card options-card" role="dialog" aria-modal="true" aria-labelledby="options-title">
-        <h2 id="options-title">Fretboard layout</h2>
-        <div class="layout-options" role="radiogroup" aria-label="Fretboard layout">
-          ${LAYOUT_OPTIONS.map(
-            (o) => `
-            <label class="layout-option">
-              <input type="radio" name="layout" value="${o.value}" ${o.value === choice ? 'checked' : ''} />
-              <span>
-                <span class="toggle-label">${o.label}</span>
-                <span class="toggle-hint">${o.hint}</span>
-              </span>
-            </label>`,
-          ).join('')}
-        </div>
-        <label class="toggle-row">
-          <span>
-            <span class="toggle-label">Hide string letters</span>
-            <span class="toggle-hint">Blank out the E A D G B e labels on the neck</span>
-          </span>
-          <input type="checkbox" class="toggle" id="hide-string-letters" ${hideLetters ? 'checked' : ''} />
-        </label>
-        <button class="btn-primary" id="options-done">Done</button>
-      </div>
-    </div>`;
-}
-
 export function renderIdentifierGame(root: HTMLElement): Cleanup {
-  const settings = loadSettings(NOTE_IDENTIFIER_SETTINGS_KEY);
-  const textOnly = !!settings.hideFretboard;
-  let layoutChoice = loadLayout();
-  const hideLetters = localStorage.getItem(HIDE_STRING_LETTERS_KEY) === 'true';
+  let settings = loadSettings(NOTE_IDENTIFIER_SETTINGS_KEY);
+  let shuffle = loadAppSettings().shuffleAnswers;
 
   root.innerHTML = `
-    <main class="screen game identifier ${textOnly ? 'text-only' : ''} ${hideLetters ? 'hide-string-letters' : ''}">
+    <main class="screen game identifier">
       <header class="topbar">
         <a class="icon-btn" href="#/note-identifier" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Identify Note on Fretboard</h1>
-        <span class="topbar-actions">
-          ${textOnly ? '' : `<button class="icon-btn" id="options-btn" aria-label="Fretboard options">${GEAR_ICON}</button>`}
-          <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
-        </span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="identifier-board">
         <p class="prompt-label">Which note is this?</p>
-        ${
-          textOnly
-            ? `<div class="position-text" aria-live="assertive">
-                 <div><span class="prompt-label">String</span><span class="position-big" id="text-string"></span></div>
-                 <div><span class="prompt-label">Fret</span><span class="position-big" id="text-fret"></span></div>
-               </div>`
-            : `<div class="neck-holder" id="neck-holder"></div>
-               <p class="position-hint" id="position-hint"></p>`
-        }
+        <div class="position-text" id="position-text" aria-live="assertive">
+          <div><span class="prompt-label">String</span><span class="position-big" id="text-string"></span></div>
+          <div><span class="prompt-label">Fret</span><span class="position-big" id="text-fret"></span></div>
+        </div>
+        <div class="neck-holder" id="neck-holder"></div>
+        <p class="position-hint" id="position-hint"></p>
       </section>
 
-      ${answerButtonsMarkup(settings.naturalsOnly)}
-      ${textOnly ? '' : layoutPopupMarkup(layoutChoice, hideLetters)}
+      <section class="answers" id="answers" aria-label="Answers"></section>
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
   const scoreEl = $('#score')!;
   const attemptsEl = $('#attempts')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.answer')];
-  const shuffle = loadAppSettings().shuffleAnswers;
+  const answers = $('#answers')!;
   const feedback = new FeedbackOverlay(main);
 
   let position: FretPosition = generatePosition(settings);
@@ -163,34 +113,48 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
     cell.append(dot);
   };
 
-  /** Draws the neck for the current layout choice; only rebuilds when the orientation actually changes. */
-  const applyLayout = () => {
-    if (textOnly) return;
-    const next = resolveOrientation(layoutChoice);
+  /** Applies the display options. The neck is only rebuilt when its orientation actually changes. */
+  const applyDisplay = () => {
+    const textOnly = !!settings.hideFretboard;
+    main.classList.toggle('text-only', textOnly);
+    main.classList.toggle('hide-string-letters', loadHideStringLetters());
+    $('#position-text')!.hidden = !textOnly;
+    $('#neck-holder')!.hidden = textOnly;
+    $('#position-hint')!.hidden = textOnly;
+
+    const next = textOnly ? null : resolveOrientation(loadLayout());
     if (next === orientation) return;
     orientation = next;
     main.classList.toggle('neck-vertical', next === 'vertical');
     main.classList.toggle('neck-horizontal', next === 'horizontal');
-    $('#neck-holder')!.innerHTML = fretboardMarkup(next);
+    $('#neck-holder')!.innerHTML = next ? fretboardMarkup(next) : '';
     placeDot();
+  };
+
+  const renderAnswers = () => {
+    answers.innerHTML = answerRowsMarkup(settings.naturalsOnly, shuffle);
   };
 
   const showPosition = () => {
     const stringName = GUITAR_STRINGS[position.stringIndex].name;
-    if (textOnly) {
-      $('#text-string')!.textContent = stringName;
-      $('#text-fret')!.textContent = String(position.fret);
-      root.querySelectorAll('.position-big').forEach((el) => {
-        el.classList.remove('pop');
-        void (el as HTMLElement).offsetWidth; // restart animation
-        el.classList.add('pop');
-      });
-    } else {
-      placeDot();
-      $('#position-hint')!.textContent = `${stringName} string · fret ${position.fret}`;
-    }
-    buttons.forEach((b) => b.classList.remove('wrong', 'right'));
-    if (shuffle) shuffleChildren(root.querySelectorAll('.answer-row'));
+    $('#text-string')!.textContent = stringName;
+    $('#text-fret')!.textContent = String(position.fret);
+    root.querySelectorAll<HTMLElement>('.position-big').forEach((el) => {
+      el.classList.remove('pop');
+      void el.offsetWidth; // restart animation
+      el.classList.add('pop');
+    });
+    $('#position-hint')!.textContent = `${stringName} string · fret ${position.fret}`;
+    placeDot();
+    renderAnswers();
+  };
+
+  const nextQuestion = () => {
+    window.clearTimeout(nextTimer);
+    window.clearTimeout(unlockTimer);
+    position = generatePosition(settings, Math.random, position);
+    showPosition();
+    locked = false;
   };
 
   const answer = (button: HTMLButtonElement) => {
@@ -206,11 +170,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
       button.classList.add('right');
       playChime(audio);
       feedback.show('correct', CORRECT_FEEDBACK_MS);
-      nextTimer = window.setTimeout(() => {
-        position = generatePosition(settings, Math.random, position);
-        showPosition();
-        locked = false;
-      }, CORRECT_FEEDBACK_MS);
+      nextTimer = window.setTimeout(nextQuestion, CORRECT_FEEDBACK_MS);
     } else {
       button.classList.add('wrong');
       playBuzz(audio);
@@ -221,50 +181,36 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
     attemptsEl.textContent = String(attempts);
   };
 
-  buttons.forEach((b) => b.addEventListener('click', () => answer(b)));
+  // Buttons are re-rendered per question, so listen on the container.
+  answers.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button.answer');
+    if (button) answer(button);
+  });
 
-  // In-game layout popup.
-  const overlay = $('#options-overlay');
-  const closeOptions = () => {
-    if (overlay) overlay.hidden = true;
-  };
-  $('#options-btn')?.addEventListener('click', () => {
-    if (overlay) overlay.hidden = false;
+  const menu = attachOptionsMenu(main, noteIdentifierOptions, {
+    onClose: () => {
+      const previous = settings;
+      const wasShuffled = shuffle;
+      settings = loadSettings(NOTE_IDENTIFIER_SETTINGS_KEY);
+      shuffle = loadAppSettings().shuffleAnswers;
+      applyDisplay();
+      if (settingsDiffer(previous, settings, ['naturalsOnly', 'enabledStrings'])) nextQuestion();
+      else if (shuffle !== wasShuffled) renderAnswers();
+    },
   });
-  $('#options-done')?.addEventListener('click', closeOptions);
-  overlay?.addEventListener('click', (e) => {
-    if (e.target === overlay) closeOptions(); // tap outside the card
-  });
-  root.querySelectorAll<HTMLInputElement>('input[name="layout"]').forEach((radio) =>
-    radio.addEventListener('change', () => {
-      layoutChoice = radio.value as LayoutChoice;
-      localStorage.setItem(LAYOUT_KEY, layoutChoice);
-      applyLayout();
-    }),
-  );
-  $<HTMLInputElement>('#hide-string-letters')?.addEventListener('change', (e) => {
-    const hide = (e.target as HTMLInputElement).checked;
-    localStorage.setItem(HIDE_STRING_LETTERS_KEY, String(hide));
-    main.classList.toggle('hide-string-letters', hide);
-  });
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') closeOptions();
-  };
-  document.addEventListener('keydown', onKey);
 
   // Auto layout: follow the phone as it rotates.
   const query = landscapeQuery();
-  const onRotate = () => applyLayout();
-  query.addEventListener('change', onRotate);
+  query.addEventListener('change', applyDisplay);
 
-  applyLayout();
+  applyDisplay();
   showPosition();
 
   return () => {
     window.clearTimeout(nextTimer);
     window.clearTimeout(unlockTimer);
-    query.removeEventListener('change', onRotate);
-    document.removeEventListener('keydown', onKey);
+    query.removeEventListener('change', applyDisplay);
+    menu.dispose();
     feedback.dispose();
     void audio?.close();
   };

@@ -619,7 +619,7 @@ button {
   min-height: 0;
 }
 
-.identifier .topbar h1 {
+.game .topbar h1 {
   font-size: 1.1rem;
   line-height: 1.2;
 }
@@ -838,19 +838,57 @@ button.icon-btn {
 }
 
 /* In-game layout popup. */
+.position-text[hidden],
+.neck-holder[hidden],
 .options-overlay[hidden] {
   display: none;
 }
 
-.options-card {
-  width: min(100%, 380px);
+.options-group,
+.options-body {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
-.options-card h2 {
+.options-overlay {
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+/* Title and Done stay put; only the options between them scroll. */
+.options-sheet {
+  width: min(100%, 520px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+}
+
+.options-sheet > h2 {
   margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.options-sheet > .btn-primary {
+  flex: none;
+}
+
+.options-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.layout-options + .toggle-row {
+  margin-top: 14px;
 }
 
 .layout-options {

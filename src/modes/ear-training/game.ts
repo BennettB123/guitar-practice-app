@@ -1,11 +1,20 @@
 import { playBuzz, playChime } from '../../audio/sounds';
 import { IntervalPlayer, playEvenInSilentMode } from '../../audio/tones';
-import { answerIntervals, earInterval, generateEarQuestion, midiName, type EarQuestion } from '../../music/earIntervals';
+import {
+  answerIntervals,
+  earInterval,
+  generateEarQuestion,
+  midiName,
+  type EarInterval,
+  type EarQuestion,
+} from '../../music/earIntervals';
 import type { Cleanup } from '../../router';
 import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
-import { shuffleChildren } from '../../util/shuffle';
+import { shuffled } from '../../util/shuffle';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
+import { earTrainingOptions } from './options';
 import { loadEarSettings } from './settings';
 
 const CORRECT_FEEDBACK_MS = 1100;
@@ -13,21 +22,18 @@ const WRONG_FEEDBACK_MS = 700;
 
 const PLAY_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>`;
 
-export function renderEarTrainingGame(root: HTMLElement): Cleanup {
-  const settings = loadEarSettings();
-  const choices = answerIntervals(settings);
-  const simple = choices.filter((c) => c.semitones <= 12);
-  const compound = choices.filter((c) => c.semitones > 12);
-  const button = (c: (typeof choices)[number]) =>
-    `<button class="answer ear-answer" data-semitones="${c.semitones}" aria-label="${c.name}">
-       <span>${c.label[0]}</span>${c.label[1] ? `<span>${c.label[1]}</span>` : ''}</button>`;
+const buttonMarkup = (c: EarInterval) =>
+  `<button class="answer ear-answer" data-semitones="${c.semitones}" aria-label="${c.name}">
+     <span>${c.label[0]}</span>${c.label[1] ? `<span>${c.label[1]}</span>` : ''}</button>`;
 
+export function renderEarTrainingGame(root: HTMLElement): Cleanup {
+  let settings = loadEarSettings();
   root.innerHTML = `
     <main class="screen game ear-game">
       <header class="topbar">
         <a class="icon-btn" href="#/ear-training" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Interval Ear Training</h1>
-        <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="prompt-card ear-card">
@@ -36,10 +42,7 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
         <p class="ear-reveal" id="reveal" aria-live="polite">Tap Play to hear two notes</p>
       </section>
 
-      <section class="answers ear-answers" aria-label="Answers">
-        <div class="ear-answer-grid">${simple.map(button).join('')}</div>
-        ${compound.length ? `<p class="ear-group-label">Over an octave</p><div class="ear-answer-grid">${compound.map(button).join('')}</div>` : ''}
-      </section>
+      <section class="answers ear-answers" id="answers" aria-label="Answers"></section>
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;
@@ -48,11 +51,17 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
   const reveal = root.querySelector<HTMLElement>('#reveal')!;
   const scoreEl = root.querySelector<HTMLElement>('#score')!;
   const attemptsEl = root.querySelector<HTMLElement>('#attempts')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.ear-answer')];
-  const shuffle = loadAppSettings().shuffleAnswers;
-  /** New button order per question when shuffling is on; the "over an octave" group stays separate. */
-  const arrangeAnswers = () => {
-    if (shuffle) shuffleChildren(root.querySelectorAll('.ear-answer-grid'));
+  const answers = root.querySelector<HTMLElement>('#answers')!;
+  let shuffle = loadAppSettings().shuffleAnswers;
+  /** Fresh buttons per question, in a new order when shuffling is on; the "over an octave" group stays separate. */
+  const renderAnswers = () => {
+    const choices = answerIntervals(settings);
+    const grid = (group: EarInterval[]) =>
+      `<div class="ear-answer-grid">${(shuffle ? shuffled(group) : group).map(buttonMarkup).join('')}</div>`;
+    const compound = choices.filter((c) => c.semitones > 12);
+    answers.innerHTML =
+      grid(choices.filter((c) => c.semitones <= 12)) +
+      (compound.length ? `<p class="ear-group-label">Over an octave</p>${grid(compound)}` : '');
   };
   const feedback = new FeedbackOverlay(main);
 
@@ -87,12 +96,15 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
   };
 
   const nextQuestion = () => {
+    window.clearTimeout(nextTimer);
+    window.clearTimeout(unlockTimer);
     question = generateEarQuestion(settings, Math.random, question);
-    buttons.forEach((b) => b.classList.remove('wrong', 'right'));
-    arrangeAnswers();
-    reveal.textContent = '';
-    playQuestion();
+    renderAnswers();
     locked = false;
+    if (!audio) return; // nothing played yet: wait for the first tap on Play
+    reveal.textContent = '';
+    heard = false;
+    if (!menu.isOpen) playQuestion(); // otherwise it plays when the options close
   };
 
   const answer = (btn: HTMLButtonElement) => {
@@ -125,13 +137,32 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
     attemptsEl.textContent = String(attempts);
   };
 
-  arrangeAnswers();
+  const menu = attachOptionsMenu(main, earTrainingOptions, {
+    onOpen: () => player?.stop(),
+    onClose: () => {
+      const previous = settings;
+      const wasShuffled = shuffle;
+      settings = loadEarSettings();
+      shuffle = loadAppSettings().shuffleAnswers;
+      if (settingsDiffer(previous, settings, ['enabledIntervals', 'upwardOnly', 'twoOctaves'])) nextQuestion();
+      else {
+        if (shuffle !== wasShuffled) renderAnswers();
+        if (audio && !heard) playQuestion();
+      }
+    },
+  });
+
+  renderAnswers();
   playBtn.addEventListener('click', playQuestion);
-  buttons.forEach((b) => b.addEventListener('click', () => answer(b)));
+  answers.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button.answer');
+    if (btn) answer(btn);
+  });
 
   return () => {
     window.clearTimeout(nextTimer);
     window.clearTimeout(unlockTimer);
+    menu.dispose();
     feedback.dispose();
     player?.stop();
     void (audio as AudioContext | null)?.close();

@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
 import { createSettingsPage } from '../shared/settingsPage';
-import { CLEF_PLAYER_SETTINGS_KEY, renderClefPlayerGame } from './game';
+import { renderClefPlayerGame } from './game';
+import { clefPlayerOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -26,7 +27,7 @@ export const clefPlayerMode: PracticeMode = {
       title: 'Play Note on Clef',
       intro:
         "A note will appear on the treble clef. Play it on your guitar in the exact octave shown — the app listens through your microphone. Notes range from the open low E string to the 12th fret on the high E string.",
-      storageKey: CLEF_PLAYER_SETTINGS_KEY,
+      options: clefPlayerOptions,
       playPath: '/clef-player/play',
     }),
     '/clef-player/play': renderClefPlayerGame,

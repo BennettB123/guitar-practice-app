@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
 import { createSettingsPage } from '../shared/settingsPage';
-import { NOTE_FINDER_SETTINGS_KEY, renderGame } from './game';
+import { renderGame } from './game';
+import { noteFinderOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -25,9 +26,8 @@ export const noteFinderMode: PracticeMode = {
       title: 'Play Note by String',
       intro:
         "You'll be asked to play a note on a specific string. Play it on your guitar and the app will listen through your microphone.",
-      storageKey: NOTE_FINDER_SETTINGS_KEY,
+      options: noteFinderOptions,
       playPath: '/note-finder/play',
-      stringSelection: true,
     }),
     '/note-finder/play': renderGame,
   },

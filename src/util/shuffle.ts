@@ -7,11 +7,3 @@ export function shuffled<T>(items: readonly T[], rng: () => number = Math.random
   }
   return out;
 }
-
-/**
- * Puts each group's children (e.g. answer buttons) in a new random order. Moving the
- * existing elements keeps their event listeners and state.
- */
-export function shuffleChildren(groups: Iterable<Element>, rng: () => number = Math.random): void {
-  for (const group of groups) shuffled([...group.children], rng).forEach((child) => group.append(child));
-}

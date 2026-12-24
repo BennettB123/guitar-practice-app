@@ -1,6 +1,5 @@
 import { SCALE_PRESETS, SIMPLE_INTERVALS, type ScalePreset } from '../../music/earIntervals';
-import { navigate, type View } from '../../router';
-import { BACK_ICON } from '../../ui/icons';
+import type { GameOptions } from '../shared/gameOptions';
 import { loadEarSettings, saveEarSettings } from './settings';
 
 const PRESETS: [ScalePreset, string][] = [
@@ -9,21 +8,10 @@ const PRESETS: [ScalePreset, string][] = [
   ['all', 'All 12'],
 ];
 
-export const renderEarTrainingSettings: View = (root) => {
+function mount(root: HTMLElement): void {
   const settings = loadEarSettings();
   const enabled = new Set(settings.enabledIntervals);
   root.innerHTML = `
-    <main class="screen settings">
-      <header class="topbar">
-        <a class="icon-btn" href="#/" aria-label="Back to home">${BACK_ICON}</a>
-        <h1>Interval Ear Training</h1>
-        <span class="icon-btn spacer"></span>
-      </header>
-
-      <section class="card intro">
-        <p>You'll hear two notes, one after the other. Tap the interval between them.</p>
-      </section>
-
       <section class="card">
         <h2>Intervals</h2>
         <div class="chip-picker preset-picker" role="group" aria-label="Quick picks">
@@ -55,10 +43,7 @@ export const renderEarTrainingSettings: View = (root) => {
           </span>
           <input type="checkbox" class="toggle" id="two-octaves" ${settings.twoOctaves ? 'checked' : ''} />
         </label>
-      </section>
-
-      <button class="btn-primary" id="start">Start</button>
-    </main>`;
+      </section>`;
 
   const upward = root.querySelector<HTMLInputElement>('#upward-only')!;
   const twoOctaves = root.querySelector<HTMLInputElement>('#two-octaves')!;
@@ -104,9 +89,7 @@ export const renderEarTrainingSettings: View = (root) => {
   );
   upward.addEventListener('change', save);
   twoOctaves.addEventListener('change', save);
-  root.querySelector('#start')!.addEventListener('click', () => {
-    save();
-    navigate('/ear-training/play');
-  });
   refresh();
-};
+}
+
+export const earTrainingOptions: GameOptions = { mount, answerButtons: true };

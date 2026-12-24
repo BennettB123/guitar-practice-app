@@ -8,9 +8,10 @@ import type { Cleanup } from '../../router';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
 import { staffSvg } from '../../ui/staff';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
+import { CLEF_PLAYER_SETTINGS_KEY, clefPlayerOptions } from './options';
 
-export const CLEF_PLAYER_SETTINGS_KEY = 'guitar-practice.clef-player.settings';
 
 const ANALYSIS_INTERVAL_MS = 40;
 const CORRECT_FEEDBACK_MS = 900;
@@ -25,13 +26,13 @@ function octaveHint(playedMidi: number, targetMidi: number): string {
 }
 
 export function renderClefPlayerGame(root: HTMLElement): Cleanup {
-  const settings = loadSettings(CLEF_PLAYER_SETTINGS_KEY);
+  let settings = loadSettings(CLEF_PLAYER_SETTINGS_KEY);
   root.innerHTML = `
     <main class="screen game clef-game">
       <header class="topbar">
         <a class="icon-btn" href="#/clef-player" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Play Note on Clef</h1>
-        <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="staff-card">
@@ -134,8 +135,17 @@ export function renderClefPlayerGame(root: HTMLElement): Cleanup {
 
     // Feed MIDI numbers (not pitch classes) so the octave has to match too.
     const played = listener.push({ pitchClass: note?.midi ?? null, rms: level, time: performance.now() });
-    if (played !== null && judging) judge(played);
+    if (played !== null && judging && !menu.isOpen) judge(played);
   };
+
+  const menu = attachOptionsMenu(root.querySelector('main')!, clefPlayerOptions, {
+    onClose: () => {
+      const previous = settings;
+      settings = loadSettings(CLEF_PLAYER_SETTINGS_KEY);
+      listener.suppressUntil(performance.now() + 200); // ignore anything still ringing
+      if (settingsDiffer(previous, settings, ['naturalsOnly'])) nextTarget();
+    },
+  });
 
   $('#start-mic').addEventListener('click', async (e) => {
     const button = e.currentTarget as HTMLButtonElement;
@@ -165,6 +175,7 @@ export function renderClefPlayerGame(root: HTMLElement): Cleanup {
     disposed = true;
     window.clearInterval(analysisTimer);
     timeouts.forEach((id) => window.clearTimeout(id));
+    menu.dispose();
     feedback.dispose();
     audio?.stop();
   };
