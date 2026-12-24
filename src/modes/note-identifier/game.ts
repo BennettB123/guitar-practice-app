@@ -10,6 +10,7 @@ import { FRET_COUNT, generatePosition, type FretPosition } from './positionGener
 export const NOTE_IDENTIFIER_SETTINGS_KEY = 'guitar-practice.note-identifier.settings';
 /** In-game layout choice, kept separately from the pre-game settings. */
 const LAYOUT_KEY = 'guitar-practice.note-identifier.layout';
+const HIDE_STRING_LETTERS_KEY = 'guitar-practice.note-identifier.hide-string-letters';
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
@@ -71,7 +72,7 @@ function fretboardMarkup(orientation: Orientation): string {
   return `<div class="neck ${orientation}" role="img" aria-label="Guitar neck, frets 1 to 12">${parts.join('')}</div>`;
 }
 
-function layoutPopupMarkup(choice: LayoutChoice): string {
+function layoutPopupMarkup(choice: LayoutChoice, hideLetters: boolean): string {
   return `
     <div class="overlay options-overlay" id="options-overlay" hidden>
       <div class="card options-card" role="dialog" aria-modal="true" aria-labelledby="options-title">
@@ -88,6 +89,13 @@ function layoutPopupMarkup(choice: LayoutChoice): string {
             </label>`,
           ).join('')}
         </div>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Hide string letters</span>
+            <span class="toggle-hint">Blank out the E A D G B e labels on the neck</span>
+          </span>
+          <input type="checkbox" class="toggle" id="hide-string-letters" ${hideLetters ? 'checked' : ''} />
+        </label>
         <button class="btn-primary" id="options-done">Done</button>
       </div>
     </div>`;
@@ -97,14 +105,15 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
   const settings = loadSettings(NOTE_IDENTIFIER_SETTINGS_KEY);
   const textOnly = !!settings.hideFretboard;
   let layoutChoice = loadLayout();
+  const hideLetters = localStorage.getItem(HIDE_STRING_LETTERS_KEY) === 'true';
 
   root.innerHTML = `
-    <main class="screen game identifier ${textOnly ? 'text-only' : ''}">
+    <main class="screen game identifier ${textOnly ? 'text-only' : ''} ${hideLetters ? 'hide-string-letters' : ''}">
       <header class="topbar">
         <a class="icon-btn" href="#/note-identifier" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Identify Note on Fretboard</h1>
         <span class="topbar-actions">
-          ${textOnly ? '' : `<button class="icon-btn" id="options-btn" aria-label="Fretboard layout options">${GEAR_ICON}</button>`}
+          ${textOnly ? '' : `<button class="icon-btn" id="options-btn" aria-label="Fretboard options">${GEAR_ICON}</button>`}
           <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
         </span>
       </header>
@@ -123,7 +132,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
       </section>
 
       ${answerButtonsMarkup(settings.naturalsOnly)}
-      ${textOnly ? '' : layoutPopupMarkup(layoutChoice)}
+      ${textOnly ? '' : layoutPopupMarkup(layoutChoice, hideLetters)}
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;
@@ -229,6 +238,11 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
       applyLayout();
     }),
   );
+  $<HTMLInputElement>('#hide-string-letters')?.addEventListener('change', (e) => {
+    const hide = (e.target as HTMLInputElement).checked;
+    localStorage.setItem(HIDE_STRING_LETTERS_KEY, String(hide));
+    main.classList.toggle('hide-string-letters', hide);
+  });
   const onKey = (e: KeyboardEvent) => {
     if (e.key === 'Escape') closeOptions();
   };
