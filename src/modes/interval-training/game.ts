@@ -2,16 +2,16 @@ import { playBuzz, playChime } from '../../audio/sounds';
 import {
   generateIntervalQuestion,
   isCorrectAnswer,
-  LETTERS,
   noteLabel,
-  shuffled,
   type IntervalQuestion,
   type Letter,
   type SpelledNote,
 } from '../../music/intervals';
 import type { Cleanup } from '../../router';
+import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
+import { shuffled } from '../../util/shuffle';
 import { loadSettings } from '../shared/settingsStore';
 
 export const INTERVAL_TRAINING_SETTINGS_KEY = 'guitar-practice.interval-training.settings';
@@ -20,10 +20,13 @@ const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
 /** Rows of the specific-interval answer grid, top to bottom. */
 const ACCIDENTAL_ROWS: SpelledNote['accidental'][] = [1, 0, -1];
+/** Same A–G order as the other games' answer buttons. */
+const ANSWER_LETTERS: Letter[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
 
 export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
   const settings = loadSettings(INTERVAL_TRAINING_SETTINGS_KEY);
   const specific = !!settings.specificIntervals;
+  const shuffle = loadAppSettings().shuffleAnswers;
   root.innerHTML = `
     <main class="screen game interval-game">
       <header class="topbar">
@@ -61,9 +64,9 @@ export function renderIntervalTrainingGame(root: HTMLElement): Cleanup {
   const button = (note: SpelledNote) =>
     `<button class="answer${note.accidental ? ' accidental-choice' : ''}" data-letter="${note.letter}" data-accidental="${note.accidental}">${noteLabel(note)}</button>`;
 
-  /** Fresh, shuffled answer buttons for each question so the letters can't be counted off. */
+  /** Fresh answer buttons for each question, in a new order when shuffling is on (columns stay aligned across rows). */
   const renderAnswers = () => {
-    const letters: Letter[] = shuffled(LETTERS);
+    const letters = shuffle ? shuffled(ANSWER_LETTERS) : ANSWER_LETTERS;
     answers.innerHTML = specific
       ? ACCIDENTAL_ROWS.map(
           (accidental) =>

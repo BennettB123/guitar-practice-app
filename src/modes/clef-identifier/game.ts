@@ -3,9 +3,11 @@ import { describeKeySignature, keySignatureFor, type KeySignature } from '../../
 import { noteNameToPitchClass, notesMatch } from '../../music/notes';
 import { generateStaffNote, type StaffNote } from '../../music/staff';
 import type { Cleanup } from '../../router';
+import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
 import { staffSvg } from '../../ui/staff';
+import { shuffleChildren } from '../../util/shuffle';
 import { answerButtonsMarkup } from '../shared/answerButtons';
 import { loadSettings } from '../shared/settingsStore';
 
@@ -37,6 +39,7 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
   const scoreEl = root.querySelector<HTMLElement>('#score')!;
   const attemptsEl = root.querySelector<HTMLElement>('#attempts')!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('.answer')];
+  const shuffle = loadAppSettings().shuffleAnswers;
   const feedback = new FeedbackOverlay(main);
 
   let target: StaffNote = generateStaffNote(settings.naturalsOnly);
@@ -55,6 +58,7 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
       staff.innerHTML = staffSvg(target, `Note on a treble clef staff with ${describeKeySignature(keySignature)}`, { keySignature });
     }
     buttons.forEach((b) => b.classList.remove('wrong', 'right'));
+    if (shuffle) shuffleChildren(root.querySelectorAll('.answer-row'));
   };
 
   const answer = (button: HTMLButtonElement) => {

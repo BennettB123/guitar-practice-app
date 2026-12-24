@@ -1,8 +1,10 @@
 import { playBuzz, playChime } from '../../audio/sounds';
 import { GUITAR_STRINGS, noteNameToPitchClass, notesMatch } from '../../music/notes';
 import type { Cleanup } from '../../router';
+import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON, GEAR_ICON } from '../../ui/icons';
+import { shuffleChildren } from '../../util/shuffle';
 import { answerButtonsMarkup } from '../shared/answerButtons';
 import { loadSettings } from '../shared/settingsStore';
 import { FRET_COUNT, generatePosition, type FretPosition } from './positionGenerator';
@@ -131,6 +133,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
   const scoreEl = $('#score')!;
   const attemptsEl = $('#attempts')!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('.answer')];
+  const shuffle = loadAppSettings().shuffleAnswers;
   const feedback = new FeedbackOverlay(main);
 
   let position: FretPosition = generatePosition(settings);
@@ -178,6 +181,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
       $('#position-hint')!.textContent = `${stringName} string · fret ${position.fret}`;
     }
     buttons.forEach((b) => b.classList.remove('wrong', 'right'));
+    if (shuffle) shuffleChildren(root.querySelectorAll('.answer-row'));
   };
 
   const answer = (button: HTMLButtonElement) => {

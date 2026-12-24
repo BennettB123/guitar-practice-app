@@ -2,8 +2,10 @@ import { playBuzz, playChime } from '../../audio/sounds';
 import { IntervalPlayer, playEvenInSilentMode } from '../../audio/tones';
 import { answerIntervals, earInterval, generateEarQuestion, midiName, type EarQuestion } from '../../music/earIntervals';
 import type { Cleanup } from '../../router';
+import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
+import { shuffleChildren } from '../../util/shuffle';
 import { loadEarSettings } from './settings';
 
 const CORRECT_FEEDBACK_MS = 1100;
@@ -47,6 +49,11 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
   const scoreEl = root.querySelector<HTMLElement>('#score')!;
   const attemptsEl = root.querySelector<HTMLElement>('#attempts')!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('.ear-answer')];
+  const shuffle = loadAppSettings().shuffleAnswers;
+  /** New button order per question when shuffling is on; the "over an octave" group stays separate. */
+  const arrangeAnswers = () => {
+    if (shuffle) shuffleChildren(root.querySelectorAll('.ear-answer-grid'));
+  };
   const feedback = new FeedbackOverlay(main);
 
   let question: EarQuestion = generateEarQuestion(settings);
@@ -82,6 +89,7 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
   const nextQuestion = () => {
     question = generateEarQuestion(settings, Math.random, question);
     buttons.forEach((b) => b.classList.remove('wrong', 'right'));
+    arrangeAnswers();
     reveal.textContent = '';
     playQuestion();
     locked = false;
@@ -117,6 +125,7 @@ export function renderEarTrainingGame(root: HTMLElement): Cleanup {
     attemptsEl.textContent = String(attempts);
   };
 
+  arrangeAnswers();
   playBtn.addEventListener('click', playQuestion);
   buttons.forEach((b) => b.addEventListener('click', () => answer(b)));
 
