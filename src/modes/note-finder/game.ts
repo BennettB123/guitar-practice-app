@@ -6,10 +6,11 @@ import { displayNoteName, frequencyToNote, GUITAR_STRINGS, notesMatch, type Pitc
 import type { Cleanup } from '../../router';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
+import { NOTE_FINDER_SETTINGS_KEY, noteFinderOptions } from './options';
 import { generatePrompt, type Prompt } from './noteGenerator';
 
-export const NOTE_FINDER_SETTINGS_KEY = 'guitar-practice.note-finder.settings';
 
 const ANALYSIS_INTERVAL_MS = 40;
 const CORRECT_FEEDBACK_MS = 900;
@@ -20,13 +21,13 @@ const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#',
 const STRINGS_TOP_DOWN = GUITAR_STRINGS.map((s, i) => ({ ...s, index: i })).reverse();
 
 export function renderGame(root: HTMLElement): Cleanup {
-  const settings = loadSettings(NOTE_FINDER_SETTINGS_KEY);
+  let settings = loadSettings(NOTE_FINDER_SETTINGS_KEY);
   root.innerHTML = `
     <main class="screen game">
       <header class="topbar">
         <a class="icon-btn" href="#/note-finder" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Play Note by String</h1>
-        <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="prompt-card" aria-live="assertive">
@@ -144,8 +145,17 @@ export function renderGame(root: HTMLElement): Cleanup {
     heardNote.classList.toggle('dim', !note);
 
     const played = listener.push({ pitchClass: note?.pitchClass ?? null, rms: level, time: performance.now() });
-    if (played !== null && judging) judge(played);
+    if (played !== null && judging && !menu.isOpen) judge(played);
   };
+
+  const menu = attachOptionsMenu(root.querySelector('main')!, noteFinderOptions, {
+    onClose: () => {
+      const previous = settings;
+      settings = loadSettings(NOTE_FINDER_SETTINGS_KEY);
+      listener.suppressUntil(performance.now() + 200); // ignore anything still ringing
+      if (settingsDiffer(previous, settings, ['naturalsOnly', 'enabledStrings'])) nextPrompt();
+    },
+  });
 
   $('#start-mic').addEventListener('click', async (e) => {
     const button = e.currentTarget as HTMLButtonElement;
@@ -175,6 +185,7 @@ export function renderGame(root: HTMLElement): Cleanup {
     disposed = true;
     window.clearInterval(analysisTimer);
     timeouts.forEach((id) => window.clearTimeout(id));
+    menu.dispose();
     feedback.dispose();
     audio?.stop();
   };

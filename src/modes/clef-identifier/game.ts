@@ -7,23 +7,23 @@ import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
 import { staffSvg } from '../../ui/staff';
-import { shuffleChildren } from '../../util/shuffle';
-import { answerButtonsMarkup } from '../shared/answerButtons';
+import { answerRowsMarkup } from '../shared/answerButtons';
+import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
+import { CLEF_IDENTIFIER_SETTINGS_KEY, clefIdentifierOptions } from './options';
 
-export const CLEF_IDENTIFIER_SETTINGS_KEY = 'guitar-practice.clef-identifier.settings';
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
 
 export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
-  const settings = loadSettings(CLEF_IDENTIFIER_SETTINGS_KEY);
+  let settings = loadSettings(CLEF_IDENTIFIER_SETTINGS_KEY);
   root.innerHTML = `
     <main class="screen game clef-game">
       <header class="topbar">
         <a class="icon-btn" href="#/clef-identifier" aria-label="Back to settings">${BACK_ICON}</a>
         <h1>Identify Note on Clef</h1>
-        <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
+        ${GAME_ACTIONS}
       </header>
 
       <section class="staff-card">
@@ -31,15 +31,15 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
         <div class="staff-holder" id="staff"></div>
       </section>
 
-      ${answerButtonsMarkup(settings.naturalsOnly)}
+      <section class="answers" id="answers" aria-label="Answers"></section>
     </main>`;
 
   const main = root.querySelector<HTMLElement>('main')!;
   const staff = root.querySelector<HTMLElement>('#staff')!;
   const scoreEl = root.querySelector<HTMLElement>('#score')!;
   const attemptsEl = root.querySelector<HTMLElement>('#attempts')!;
-  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.answer')];
-  const shuffle = loadAppSettings().shuffleAnswers;
+  const answers = root.querySelector<HTMLElement>('#answers')!;
+  let shuffle = loadAppSettings().shuffleAnswers;
   const feedback = new FeedbackOverlay(main);
 
   let target: StaffNote = generateStaffNote(settings.naturalsOnly);
@@ -50,6 +50,10 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
   let nextTimer: number | undefined;
   let unlockTimer: number | undefined;
 
+  const renderAnswers = () => {
+    answers.innerHTML = answerRowsMarkup(settings.naturalsOnly, shuffle);
+  };
+
   const showTarget = () => {
     if (settings.naturalsOnly) {
       staff.innerHTML = staffSvg(target, 'Note on a treble clef staff');
@@ -57,8 +61,15 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
       const keySignature: KeySignature | null = keySignatureFor(target, settings.keySignatureStyle ?? 'single');
       staff.innerHTML = staffSvg(target, `Note on a treble clef staff with ${describeKeySignature(keySignature)}`, { keySignature });
     }
-    buttons.forEach((b) => b.classList.remove('wrong', 'right'));
-    if (shuffle) shuffleChildren(root.querySelectorAll('.answer-row'));
+    renderAnswers();
+  };
+
+  const nextQuestion = () => {
+    window.clearTimeout(nextTimer);
+    window.clearTimeout(unlockTimer);
+    target = generateStaffNote(settings.naturalsOnly, Math.random, target);
+    showTarget();
+    locked = false;
   };
 
   const answer = (button: HTMLButtonElement) => {
@@ -73,11 +84,7 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
       button.classList.add('right');
       playChime(audio);
       feedback.show('correct', CORRECT_FEEDBACK_MS);
-      nextTimer = window.setTimeout(() => {
-        target = generateStaffNote(settings.naturalsOnly, Math.random, target);
-        showTarget();
-        locked = false;
-      }, CORRECT_FEEDBACK_MS);
+      nextTimer = window.setTimeout(nextQuestion, CORRECT_FEEDBACK_MS);
     } else {
       button.classList.add('wrong');
       playBuzz(audio);
@@ -88,12 +95,27 @@ export function renderClefIdentifierGame(root: HTMLElement): Cleanup {
     attemptsEl.textContent = String(attempts);
   };
 
-  buttons.forEach((b) => b.addEventListener('click', () => answer(b)));
+  // Buttons are re-rendered per question, so listen on the container.
+  answers.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('button.answer');
+    if (button) answer(button);
+  });
+  const menu = attachOptionsMenu(main, clefIdentifierOptions, {
+    onClose: () => {
+      const previous = settings;
+      const wasShuffled = shuffle;
+      settings = loadSettings(CLEF_IDENTIFIER_SETTINGS_KEY);
+      shuffle = loadAppSettings().shuffleAnswers;
+      if (settingsDiffer(previous, settings, ['naturalsOnly', 'keySignatureStyle'])) nextQuestion();
+      else if (shuffle !== wasShuffled) renderAnswers();
+    },
+  });
   showTarget();
 
   return () => {
     window.clearTimeout(nextTimer);
     window.clearTimeout(unlockTimer);
+    menu.dispose();
     feedback.dispose();
     void audio?.close();
   };

@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
 import { createSettingsPage } from '../shared/settingsPage';
-import { CLEF_IDENTIFIER_SETTINGS_KEY, renderClefIdentifierGame } from './game';
+import { renderClefIdentifierGame } from './game';
+import { clefIdentifierOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -26,9 +27,8 @@ export const clefIdentifierMode: PracticeMode = {
     '/clef-identifier': createSettingsPage({
       title: 'Identify Note on Clef',
       intro: 'A note will appear on the treble clef. Tap the name of the note.',
-      storageKey: CLEF_IDENTIFIER_SETTINGS_KEY,
+      options: clefIdentifierOptions,
       playPath: '/clef-identifier/play',
-      keySignatureOption: true,
     }),
     '/clef-identifier/play': renderClefIdentifierGame,
   },

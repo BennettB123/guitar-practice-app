@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
 import { createSettingsPage } from '../shared/settingsPage';
-import { NOTE_IDENTIFIER_SETTINGS_KEY, renderIdentifierGame } from './game';
+import { renderIdentifierGame } from './game';
+import { noteIdentifierOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -26,10 +27,8 @@ export const noteIdentifierMode: PracticeMode = {
     '/note-identifier': createSettingsPage({
       title: 'Identify Note on Fretboard',
       intro: 'A blue dot will appear on the fretboard. Tap the name of the note it marks.',
-      storageKey: NOTE_IDENTIFIER_SETTINGS_KEY,
+      options: noteIdentifierOptions,
       playPath: '/note-identifier/play',
-      stringSelection: true,
-      hideFretboardOption: true,
     }),
     '/note-identifier/play': renderIdentifierGame,
   },

@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
+import { createSettingsPage } from '../shared/settingsPage';
 import { renderEarTrainingGame } from './game';
-import { renderEarTrainingSettings } from './settingsPage';
+import { earTrainingOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -21,7 +22,12 @@ export const earTrainingMode: PracticeMode = {
   icon,
   entryPath: '/ear-training',
   routes: {
-    '/ear-training': renderEarTrainingSettings,
+    '/ear-training': createSettingsPage({
+      title: 'Interval Ear Training',
+      intro: "You'll hear two notes, one after the other. Tap the interval between them.",
+      options: earTrainingOptions,
+      playPath: '/ear-training/play',
+    }),
     '/ear-training/play': renderEarTrainingGame,
   },
 };

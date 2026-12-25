@@ -1,6 +1,7 @@
 import type { PracticeMode } from '../registry';
 import { createSettingsPage } from '../shared/settingsPage';
-import { INTERVAL_TRAINING_SETTINGS_KEY, renderIntervalTrainingGame } from './game';
+import { renderIntervalTrainingGame } from './game';
+import { intervalTrainingOptions } from './options';
 
 const icon = `
 <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -23,10 +24,8 @@ export const intervalTrainingMode: PracticeMode = {
       title: 'Interval Training',
       intro:
         'You\'ll see an interval and a starting note, like "3rd of C". Tap the note that interval lands on above it (E).',
-      storageKey: INTERVAL_TRAINING_SETTINGS_KEY,
+      options: intervalTrainingOptions,
       playPath: '/interval-training/play',
-      intervalOptions: true,
-      naturalsHint: 'Starting notes are only A, B, C, D, E, F, G (no sharps or flats)',
     }),
     '/interval-training/play': renderIntervalTrainingGame,
   },
