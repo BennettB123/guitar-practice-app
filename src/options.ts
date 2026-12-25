@@ -22,8 +22,23 @@ export const renderOptions: View = (root) => {
           <input type="checkbox" class="toggle" id="sound-effects" ${settings.soundEffects ? 'checked' : ''} />
         </label>
       </section>
+
+      <section class="card">
+        <h2>Games</h2>
+        <label class="toggle-row">
+          <span>
+            <span class="toggle-label">Shuffle answer buttons</span>
+            <span class="toggle-hint">Mix up the order of the answer buttons for every question, so you can't find them by position</span>
+          </span>
+          <input type="checkbox" class="toggle" id="shuffle-answers" ${settings.shuffleAnswers ? 'checked' : ''} />
+        </label>
+      </section>
     </main>`;
 
   const soundEffects = root.querySelector<HTMLInputElement>('#sound-effects')!;
   soundEffects.addEventListener('change', () => saveAppSettings({ ...loadAppSettings(), soundEffects: soundEffects.checked }));
+  const shuffleAnswers = root.querySelector<HTMLInputElement>('#shuffle-answers')!;
+  shuffleAnswers.addEventListener('change', () =>
+    saveAppSettings({ ...loadAppSettings(), shuffleAnswers: shuffleAnswers.checked }),
+  );
 };
