@@ -716,6 +716,11 @@ button.icon-btn {
   background: var(--bg-2);
 }
 
+/* Only the text goes: the label cells keep their size and background, so nothing moves. */
+.hide-string-letters .nb-label {
+  color: transparent;
+}
+
 .nb-num {
   font-size: 0.7rem;
   font-weight: 600;
