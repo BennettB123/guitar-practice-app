@@ -680,11 +680,26 @@ button.icon-btn {
 }
 
 .neck {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  border-radius: 10px;
+}
+
+/* The wood runs exactly from one E string to the other; dots on those strings hang over its edge. */
+.neck::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
   background: linear-gradient(180deg, #1a2f57, #0f1f40);
   box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45);
-  overflow: hidden;
+}
+
+.neck.horizontal::before {
+  inset: 13px 0 32px 22px;
+}
+
+.neck.vertical::before {
+  inset: 24px 13px 0 36px;
 }
 
 /* Horizontal: strings are rows (high E on top), frets are columns. */
@@ -694,7 +709,8 @@ button.icon-btn {
   min-height: 150px;
   max-height: 260px;
   grid-template-columns: 22px repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(6, minmax(0, 1fr)) 18px;
+  grid-template-rows: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr) 32px;
+  padding-top: 13px;
 }
 
 /* Vertical: strings are columns (low E on the left), frets run down the screen. */
@@ -702,7 +718,8 @@ button.icon-btn {
   width: min(100%, 360px);
   height: 100%;
   min-height: 300px;
-  grid-template-columns: 26px repeat(6, minmax(0, 1fr));
+  grid-template-columns: 36px minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr);
+  padding-right: 13px;
   grid-template-rows: 24px repeat(12, minmax(0, 1fr));
 }
 
@@ -713,10 +730,9 @@ button.icon-btn {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--muted);
-  background: var(--bg-2);
 }
 
-/* Only the text goes: the label cells keep their size and background, so nothing moves. */
+/* Only the text goes: the label cells keep their size, so nothing moves. */
 .hide-string-letters .nb-label {
   color: transparent;
 }
@@ -735,40 +751,121 @@ button.icon-btn {
   content: '';
   position: absolute;
   background: var(--string);
+  z-index: 1;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 
+/* Frets and nut, drawn over the cell's transparent border so they can stop at the outer strings. */
+.nb-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
 .neck.horizontal .nb-cell {
+  border-right: 2px solid transparent;
+}
+
+.neck.horizontal .nb-cell::after {
+  right: -2px;
   border-right: 2px solid #b9c4d4;
 }
 
 .neck.horizontal .nb-cell[data-fret='1'] {
+  border-left: 5px solid transparent;
+}
+
+.neck.horizontal .nb-cell[data-fret='1']::after {
+  left: -5px;
   border-left: 5px solid #e8eef8;
 }
 
 .neck.horizontal .nb-cell::before {
   left: 0;
-  right: 0;
+  right: -2px;
   top: 50%;
   height: var(--gauge);
   transform: translateY(-50%);
 }
 
 .neck.vertical .nb-cell {
+  border-bottom: 2px solid transparent;
+}
+
+.neck.vertical .nb-cell::after {
+  bottom: -2px;
   border-bottom: 2px solid #b9c4d4;
 }
 
 .neck.vertical .nb-cell[data-fret='1'] {
+  border-top: 5px solid transparent;
+}
+
+.neck.vertical .nb-cell[data-fret='1']::after {
+  top: -5px;
   border-top: 5px solid #e8eef8;
 }
 
 .neck.vertical .nb-cell::before {
   top: 0;
-  bottom: 0;
+  bottom: -2px;
   left: 50%;
   width: var(--gauge);
   transform: translateX(-50%);
   background: linear-gradient(90deg, #e8eef8, #9aa7bb 55%, #6f7b8e);
+}
+
+/* The E strings lie on the outer edge of their half-width cells, with the dot and label to match. */
+.neck.horizontal .nb-cell[data-string='5']::before,
+.neck.horizontal .nb-cell[data-string='5'] .nb-dot {
+  top: 0;
+}
+
+.neck.horizontal .nb-cell[data-string='0']::before,
+.neck.horizontal .nb-cell[data-string='0'] .nb-dot {
+  top: 100%;
+}
+
+.neck.vertical .nb-cell[data-string='0']::before,
+.neck.vertical .nb-cell[data-string='0'] .nb-dot {
+  left: 0;
+}
+
+.neck.vertical .nb-cell[data-string='5']::before,
+.neck.vertical .nb-cell[data-string='5'] .nb-dot {
+  left: 100%;
+}
+
+.neck.horizontal .nb-cell:is([data-string='0'], [data-string='5']) .nb-dot {
+  width: min(26px, 80cqw, 160cqh);
+}
+
+.neck.vertical .nb-cell:is([data-string='0'], [data-string='5']) .nb-dot {
+  width: min(26px, 160cqw, 80cqh);
+}
+
+.neck.horizontal .nb-label[data-string='5'] {
+  transform: translateY(-50%);
+}
+
+.neck.horizontal .nb-label[data-string='0'] {
+  transform: translateY(50%);
+}
+
+.neck.vertical .nb-label[data-string='0'] {
+  transform: translateX(-50%);
+}
+
+.neck.vertical .nb-label[data-string='5'] {
+  transform: translateX(50%);
+}
+
+.neck.horizontal .nb-num {
+  align-items: end;
+}
+
+.neck.vertical .nb-num {
+  justify-items: start;
 }
 
 .nb-inlay {
@@ -777,14 +874,14 @@ button.icon-btn {
 
 .neck.horizontal .nb-inlay.double {
   background:
-    radial-gradient(circle at 50% 33.3%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
-    radial-gradient(circle at 50% 66.7%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
+    radial-gradient(circle at 50% 30%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
+    radial-gradient(circle at 50% 70%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
 }
 
 .neck.vertical .nb-inlay.double {
   background:
-    radial-gradient(circle at 33.3% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
-    radial-gradient(circle at 66.7% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
+    radial-gradient(circle at 30% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px),
+    radial-gradient(circle at 70% 50%, rgba(220, 235, 255, 0.3) 5px, transparent 6px);
 }
 
 .nb-dot {

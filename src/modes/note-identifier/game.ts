@@ -45,7 +45,7 @@ function fretboardMarkup(orientation: Orientation): string {
   const parts: string[] = [];
   GUITAR_STRINGS.forEach((s, i) => {
     const labelArea = vertical ? `1/${i + 2}` : `${6 - i}/1`;
-    parts.push(`<span class="nb-label" style="grid-area:${labelArea}">${s.shortName}</span>`);
+    parts.push(`<span class="nb-label" data-string="${i}" style="grid-area:${labelArea}">${s.shortName}</span>`);
     for (let fret = 1; fret <= FRET_COUNT; fret++) {
       parts.push(
         `<span class="nb-cell" data-string="${i}" data-fret="${fret}" style="grid-area:${area(i, fret)};--gauge:${gauge(i)}"></span>`,
