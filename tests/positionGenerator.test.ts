@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { generatePosition, pitchClassAt } from '../src/modes/note-identifier/positionGenerator';
+import { generatePosition } from '../src/modes/note-identifier/positionGenerator';
+import { pitchClassAt } from '../src/music/fretboard';
 import { noteNameToPitchClass } from '../src/music/notes';
 
 function seededRng(seed = 42) {

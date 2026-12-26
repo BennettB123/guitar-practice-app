@@ -23,6 +23,9 @@ These listen to your guitar through the microphone.
 - **Interval Training**: Name the note an interval above a starting note, for example "Minor 3rd of C" is E♭.
 - **Interval Ear Training**: Hear two notes and name the interval between them. Choose which of the 12 intervals to include (with quick picks for the major and natural minor scales), whether they only go upward, and whether they can span two octaves. Notes stay between C4 and C6.
 
+### Study
+- **Learn the Fretboard**: See every note on the neck up to the 12th fret. Show natural notes only, or color the notes by scale degree from a root note you pick.
+
 
 ## Getting started
 ```sh

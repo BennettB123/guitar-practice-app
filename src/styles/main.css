@@ -682,6 +682,7 @@ button.icon-btn {
   position: relative;
   isolation: isolate;
   display: grid;
+  --overhang: 13px; /* room for dots on the outer strings */
 }
 
 /* The wood runs exactly from one E string to the other; dots on those strings hang over its edge. */
@@ -694,32 +695,36 @@ button.icon-btn {
 }
 
 .neck.horizontal::before {
-  inset: 13px 0 32px 22px;
+  inset: var(--overhang) 0 var(--numbers) var(--labels);
 }
 
 .neck.vertical::before {
-  inset: 24px 13px 0 36px;
+  inset: var(--labels) var(--overhang) 0 var(--numbers);
 }
 
 /* Horizontal: strings are rows (high E on top), frets are columns. */
 .neck.horizontal {
+  --labels: 22px;
+  --numbers: 32px;
   width: 100%;
   height: 100%;
   min-height: 150px;
   max-height: 260px;
-  grid-template-columns: 22px repeat(12, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr) 32px;
-  padding-top: 13px;
+  grid-template-columns: var(--labels) repeat(12, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr) var(--numbers);
+  padding-top: var(--overhang);
 }
 
 /* Vertical: strings are columns (low E on the left), frets run down the screen. */
 .neck.vertical {
+  --labels: 24px;
+  --numbers: 36px;
   width: min(100%, 360px);
   height: 100%;
   min-height: 300px;
-  grid-template-columns: 36px minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr);
-  padding-right: 13px;
-  grid-template-rows: 24px repeat(12, minmax(0, 1fr));
+  grid-template-columns: var(--numbers) minmax(0, 0.5fr) repeat(4, minmax(0, 1fr)) minmax(0, 0.5fr);
+  padding-right: var(--overhang);
+  grid-template-rows: var(--labels) repeat(12, minmax(0, 1fr));
 }
 
 .nb-label,
@@ -1402,4 +1407,153 @@ button.icon-btn {
 
 .ear-interval-picker + .toggle-hint {
   margin-top: 10px;
+}
+
+/* ---------- Learn the Fretboard ---------- */
+.root-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.root-picker .ear-interval-chip span:only-child,
+.root-picker .ear-interval-chip span:last-child:not(:first-child) {
+  font-size: inherit;
+}
+
+.root-picker .ear-interval-chip {
+  font-size: 0.95rem;
+}
+
+.degree-1 { --degree: #dd5f3d; --degree-ink: #fff; }
+.degree-2 { --degree: #ee9a3f; --degree-ink: #1b1206; }
+.degree-3 { --degree: #f7e463; --degree-ink: #1b1206; }
+.degree-4 { --degree: #69b752; --degree-ink: #0a1a06; }
+.degree-5 { --degree: #45aee6; --degree-ink: #04141f; }
+.degree-6 { --degree: #3b5fc0; --degree-ink: #fff; }
+.degree-7 { --degree: #c08bc4; --degree-ink: #1b0a1c; }
+
+.mode-icon [class^='degree-'] {
+  fill: var(--degree);
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.learn-fretboard .neck {
+  --overhang: 17px;
+}
+
+.learn-fretboard .neck.horizontal {
+  --labels: 40px;
+  --numbers: 36px;
+  max-height: 340px;
+}
+
+.learn-fretboard .neck.vertical {
+  --labels: 38px;
+  --numbers: 40px;
+}
+
+/* Rows can be shorter than an open-string dot, so place the outer ones from the string itself. */
+.learn-fretboard .neck.horizontal .nb-label:is([data-string='0'], [data-string='5']) .note-dot {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.note-dot {
+  --size: 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 2px solid var(--degree, var(--accent));
+  background: var(--degree, var(--primary-2));
+  color: var(--degree-ink, #fff);
+  font-size: calc(var(--size) * 0.5);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.note-dot.two-names {
+  font-size: calc(var(--size) * 0.34);
+  line-height: 1.05;
+}
+
+/* Sharps and flats stand back a little, as do flattened degrees when colored. */
+.note-dot.two-names:not([class*='degree-']) {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--accent);
+}
+
+.note-dot.flat {
+  background: #0c1a36;
+  color: #fff;
+}
+
+.nb-cell .note-dot {
+  --size: min(32px, 92cqw, 92cqh);
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.neck.vertical .nb-cell[data-string='0'] .note-dot,
+.neck.vertical .nb-cell[data-string='5'] .note-dot {
+  --size: min(32px, 184cqw, 92cqh);
+}
+
+.neck.horizontal .nb-cell[data-string='0'] .note-dot,
+.neck.horizontal .nb-cell[data-string='5'] .note-dot {
+  --size: min(32px, 92cqw, 184cqh);
+}
+
+.neck.vertical .nb-cell[data-string='0'] .note-dot { left: 0; }
+.neck.vertical .nb-cell[data-string='5'] .note-dot { left: 100%; }
+.neck.horizontal .nb-cell[data-string='0'] .note-dot { top: 100%; }
+.neck.horizontal .nb-cell[data-string='5'] .note-dot { top: 0; }
+
+.degree-legend {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.degree-legend[hidden] {
+  display: none;
+}
+
+.degree-item {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.degree-item .note-dot {
+  --size: 25px;
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .degree-legend {
+    max-width: none;
+  }
+
+  .degree-item {
+    flex-direction: row;
+    justify-content: center;
+  }
 }
