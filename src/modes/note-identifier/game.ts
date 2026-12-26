@@ -4,6 +4,7 @@ import type { Cleanup } from '../../router';
 import { loadAppSettings } from '../../settings/appSettings';
 import { FeedbackOverlay } from '../../ui/feedback';
 import { BACK_ICON } from '../../ui/icons';
+import { landscapeQuery, neckMarkup, screenOrientation, type Orientation } from '../../ui/neck';
 import { answerRowsMarkup } from '../shared/answerButtons';
 import { attachOptionsMenu, GAME_ACTIONS, settingsDiffer } from '../shared/gameOptions';
 import { loadSettings } from '../shared/settingsStore';
@@ -14,53 +15,13 @@ import {
   noteIdentifierOptions,
   type LayoutChoice,
 } from './options';
-import { FRET_COUNT, generatePosition, type FretPosition } from './positionGenerator';
+import { generatePosition, type FretPosition } from './positionGenerator';
 
 const CORRECT_FEEDBACK_MS = 800;
 const WRONG_FEEDBACK_MS = 700;
-const INLAY_FRETS = [3, 5, 7, 9];
-
-type Orientation = 'horizontal' | 'vertical';
-
-const landscapeQuery = () => window.matchMedia('(orientation: landscape)');
 
 function resolveOrientation(choice: LayoutChoice): Orientation {
-  if (choice !== 'auto') return choice;
-  return landscapeQuery().matches ? 'horizontal' : 'vertical';
-}
-
-const gauge = (stringIndex: number) => `${1 + (5 - stringIndex) * 0.5}px`;
-const showsNumber = (fret: number) => [...INLAY_FRETS, 12].includes(fret);
-
-/**
- * Horizontal: strings are rows (high E on top, as in tab), frets are columns.
- * Vertical: strings are columns (low E on the left, as in a chord chart), frets are rows going down.
- */
-function fretboardMarkup(orientation: Orientation): string {
-  const vertical = orientation === 'vertical';
-  // [row, column] for a string/fret, both 1-based grid lines. Column/row 1 holds labels or numbers.
-  const area = (stringIndex: number, fret: number) =>
-    vertical ? `${fret + 1}/${stringIndex + 2}` : `${6 - stringIndex}/${fret + 1}`;
-
-  const parts: string[] = [];
-  GUITAR_STRINGS.forEach((s, i) => {
-    const labelArea = vertical ? `1/${i + 2}` : `${6 - i}/1`;
-    parts.push(`<span class="nb-label" data-string="${i}" style="grid-area:${labelArea}">${s.shortName}</span>`);
-    for (let fret = 1; fret <= FRET_COUNT; fret++) {
-      parts.push(
-        `<span class="nb-cell" data-string="${i}" data-fret="${fret}" style="grid-area:${area(i, fret)};--gauge:${gauge(i)}"></span>`,
-      );
-    }
-  });
-  for (const fret of [...INLAY_FRETS, 12]) {
-    const span = vertical ? `${fret + 1}/2/${fret + 2}/8` : `1/${fret + 1}/7/${fret + 2}`;
-    parts.unshift(`<i class="nb-inlay${fret === 12 ? ' double' : ''}" style="grid-area:${span}"></i>`);
-  }
-  for (let fret = 1; fret <= FRET_COUNT; fret++) {
-    const numArea = vertical ? `${fret + 1}/1` : `7/${fret + 1}`;
-    parts.push(`<span class="nb-num" style="grid-area:${numArea}">${showsNumber(fret) ? fret : ''}</span>`);
-  }
-  return `<div class="neck ${orientation}" role="img" aria-label="Guitar neck, frets 1 to 12">${parts.join('')}</div>`;
+  return choice === 'auto' ? screenOrientation() : choice;
 }
 
 export function renderIdentifierGame(root: HTMLElement): Cleanup {
@@ -127,7 +88,7 @@ export function renderIdentifierGame(root: HTMLElement): Cleanup {
     orientation = next;
     main.classList.toggle('neck-vertical', next === 'vertical');
     main.classList.toggle('neck-horizontal', next === 'horizontal');
-    $('#neck-holder')!.innerHTML = next ? fretboardMarkup(next) : '';
+    $('#neck-holder')!.innerHTML = next ? neckMarkup(next) : '';
     placeDot();
   };
 

@@ -7,6 +7,8 @@ export interface GameOptions {
   mount: (root: HTMLElement) => void;
   /** False for the microphone games, which have no answer buttons to shuffle. */
   answerButtons: boolean;
+  /** False for study pages, where none of the app-wide options do anything. */
+  appOptions?: boolean;
 }
 
 /** Renders a game's own options followed by the app-wide ones. */
@@ -14,15 +16,17 @@ export function mountGameOptions(root: HTMLElement, options: GameOptions): void 
   const own = document.createElement('div');
   const app = document.createElement('div');
   own.className = app.className = 'options-group';
-  root.replaceChildren(own, app);
+  root.replaceChildren(own, ...(options.appOptions === false ? [] : [app]));
   options.mount(own);
-  mountAppOptions(app, { answerButtons: options.answerButtons });
+  if (options.appOptions !== false) mountAppOptions(app, { answerButtons: options.answerButtons });
 }
+
+export const OPTIONS_BUTTON = `<button class="icon-btn" id="options-btn" aria-label="Options" aria-haspopup="dialog">${GEAR_ICON}</button>`;
 
 /** Right side of a game's top bar: the gear that opens the options, and the score. */
 export const GAME_ACTIONS = `
   <span class="topbar-actions">
-    <button class="icon-btn" id="options-btn" aria-label="Options" aria-haspopup="dialog">${GEAR_ICON}</button>
+    ${OPTIONS_BUTTON}
     <span class="score" aria-live="polite"><span id="score">0</span>/<span id="attempts">0</span></span>
   </span>`;
 
